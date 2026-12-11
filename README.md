@@ -1,4 +1,4 @@
-<<<<<<< HEAD
+
 # CropCompass_MobileApp
 MAD Project
 =======
