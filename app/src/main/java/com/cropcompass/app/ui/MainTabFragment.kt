@@ -26,3 +26,41 @@ class MainTabFragment:Fragment(){
         fun newInstance(tab:String)=MainTabFragment().apply{arguments=Bundle().apply{putString(ARG_TAB,tab)}}
     }
 }
+
+internal fun LinearLayout.pageHeader(title: String) = pageHeader(android.widget.TextView(context).apply {
+    text = title
+    textSize = 24f
+    setTypeface(typeface, android.graphics.Typeface.BOLD)
+    setTextColor(context.getColor(com.cropcompass.app.R.color.ink))
+})
+
+internal fun LinearLayout.pageHeader(content: View, action: View? = null) {
+    val density = resources.displayMetrics.density
+    fun dp(value: Int) = (value * density).toInt()
+    val panel = LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(dp(16), dp(14), dp(16), dp(14))
+        background = android.graphics.drawable.GradientDrawable().apply {
+            cornerRadius = dp(20).toFloat()
+            setColor(context.getColor(com.cropcompass.app.R.color.pale_green))
+            setStroke(dp(1), context.getColor(com.cropcompass.app.R.color.green) and 0xffffff or 0x40000000)
+        }
+        val brand = android.widget.TextView(context).apply {
+            text = "CROP COMPASS"
+            letterSpacing = 0.14f
+            textSize = 11f
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            setTextColor(context.getColor(com.cropcompass.app.R.color.green_dark))
+            setPadding(0, 0, 0, dp(4))
+        }
+        if (action == null) addView(brand) else {
+            addView(LinearLayout(context).apply {
+                gravity = android.view.Gravity.CENTER_VERTICAL
+                addView(brand, LinearLayout.LayoutParams(0, -2, 1f))
+                addView(action, LinearLayout.LayoutParams(dp(48), dp(48)))
+            }, LinearLayout.LayoutParams(-1, -2))
+        }
+        addView(content, LinearLayout.LayoutParams(-1, -2))
+    }
+    addView(panel, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) })
+}

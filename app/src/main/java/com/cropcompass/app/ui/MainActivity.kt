@@ -1,5 +1,6 @@
 package com.cropcompass.app.ui
 
+import androidx.appcompat.app.AppCompatDelegate
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.pm.PackageManager
@@ -74,10 +75,28 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private val radiusOptions = listOf("50 km", "100 km", "150 km", "200 km", "All Karnataka")
+    private val defaultRadius get() = prefs.getInt("default-radius", radiusOptions.lastIndex).coerceIn(radiusOptions.indices)
+    private val settingsBack = object : androidx.activity.OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() { showTab("profile") }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putBoolean("settings-open", currentPage == "settings")
+        super.onSaveInstanceState(outState)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(binding.root) { root, insets ->
+            val safe = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars() or
+                androidx.core.view.WindowInsetsCompat.Type.displayCutout())
+            // Material bottom navigation handles its own bottom inset.
+            root.setPadding(safe.left, safe.top, safe.right, 0)
+            insets
+        }
         pageScope = lifecycleScope
         binding.bottomNav.setOnItemSelectedListener { item ->
             selectedTab = when (item.itemId) {
@@ -89,7 +108,11 @@ class MainActivity : AppCompatActivity() {
             showTab()
             true
         }
-        showTab()
+        onBackPressedDispatcher.addCallback(this, settingsBack)
+        if (savedInstanceState?.getBoolean("settings-open") == true) {
+            binding.bottomNav.selectedItemId = R.id.nav_profile
+            showTab("settings")
+        } else showTab()
         prepareData()
     }
 
@@ -122,7 +145,7 @@ class MainActivity : AppCompatActivity() {
             }
             dataReady = !setupError
             showTab(currentPage)
-            if (dataReady && System.currentTimeMillis() - LivePriceRefresh.lastRefreshed(this@MainActivity) >= 12 * 60 * 60 * 1000L) {
+            if (dataReady && PriceRefreshSchedule.enabled(this@MainActivity) && System.currentTimeMillis() - LivePriceRefresh.lastRefreshed(this@MainActivity) >= 12 * 60 * 60 * 1000L) {
                 lifecycleScope.launch { refreshLivePrices(showMessage = false) }
             }
         }
@@ -137,6 +160,7 @@ class MainActivity : AppCompatActivity() {
             else -> "today"
         }
         currentPage = pageOverride ?: page
+        settingsBack.isEnabled = currentPage == "settings"
         android.util.Log.d("CropCompassNavigation", "Opening $currentPage")
         supportFragmentManager.beginTransaction()
             .replace(binding.content.id, MainTabFragment.newInstance(currentPage))
@@ -375,9 +399,8 @@ class MainActivity : AppCompatActivity() {
 
         text(body, "Search radius (estimated road distance)", 14, true)
         val radius = Spinner(this)
-        val radiusOptions = listOf("50 km", "100 km", "150 km", "200 km", "All Karnataka")
         radius.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, radiusOptions)
-        radius.setSelection(radiusOptions.lastIndex, false)
+        radius.setSelection(defaultRadius, false)
         body.addView(radius, match())
 
         text(body, "Transport rate · Rs per quintal per km · assumption", 13, false)
@@ -427,7 +450,7 @@ class MainActivity : AppCompatActivity() {
                 }
             }
 
-            button(body, "Calculate net income") {
+            fun calculate() {
                 val quantityValue = quantity.text.toString().toDoubleOrNull()
                 val rateValue = transportRate.text.toString().toDoubleOrNull()
                 val origin = currentLocationOrigin ?: savedMandi?.let(::coordinatesFor)
@@ -482,7 +505,7 @@ class MainActivity : AppCompatActivity() {
                                     val title = offer.mandi.name
                                     val detail = buildString {
                                         append("Modal ₹${offer.price.modal.roundToInt()} · ")
-                                        append(if (offer.approximateDistance || savedMandi?.geoConfidence == "DISTRICT" && currentLocationOrigin == null) "Approximate distance " else "Estimated road distance ")
+                                        append("Estimated road distance to ${coordinateLabel(offer.mandi)}: ")
                                         append("${String.format(Locale.getDefault(), "%.1f", offer.roadDistanceKm)} km · ")
                                         append("Transport ₹${offer.transportCost.roundToInt()} · Price ${offer.price.date}")
                                     }
@@ -525,9 +548,16 @@ class MainActivity : AppCompatActivity() {
                                     card(output, "${offer.mandi.name} · Grade $gradeLabel", "Modal ₹${offer.price.modal.roundToInt()}", "${offer.price.date} · ${offer.price.variety.ifBlank { "Variety not reported" }} · not included in ranking")
                                 }
                             }
-                            text(output, "Estimate uses reported modal prices and an assumed transport rate; road distance is estimated. Only Rs./Quintal rows are included for quintal quantities. Actual prices depend on variety, grade, and quality.", 12, false)
+                            text(output, "Road distance is straight-line distance × 1.3, not a mapped route. Town and district centres are approximate, not market gates. Only Rs./Quintal rows are included for quintal quantities. Actual prices depend on variety, grade, and quality.", 12, false)
                         }
                     }
+                }
+            }
+            button(body, "Calculate net income") {
+                when {
+                    locationJob?.isActive == true -> Toast.makeText(this@MainActivity, "Waiting for location…", Toast.LENGTH_SHORT).show()
+                    currentLocationOrigin != null -> readCurrentLocation { calculate() }
+                    else -> calculate()
                 }
             }
         }
@@ -538,7 +568,7 @@ class MainActivity : AppCompatActivity() {
     private fun originDescription(mandi: Mandi?): String {
         if (currentLocationOrigin != null) return "Origin · current location"
         if (mandi == null) return "Origin not set · choose your mandi in Profile or use current location"
-        val qualifier = if (coordinatesFor(mandi) == null) " · coordinates unavailable" else if (mandi.geoConfidence == "DISTRICT") " · approximate coordinates" else ""
+        val qualifier = if (coordinatesFor(mandi) == null) " · coordinates unavailable" else " · ${coordinateLabel(mandi)}"
         return "Origin · ${mandi.name}, ${mandi.district}$qualifier"
     }
 
@@ -605,7 +635,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     @SuppressLint("MissingPermission")
-    private fun readCurrentLocation() {
+    private fun readCurrentLocation(onReady: () -> Unit = {}) {
+        currentLocationOrigin = null
         locationJob?.cancel()
         val manager = getSystemService(LOCATION_SERVICE) as LocationManager
         val precise = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
@@ -616,31 +647,40 @@ class MainActivity : AppCompatActivity() {
             originStatusView?.text = "Current location is unavailable; saved origin remains selected."
             return
         }
-        val cached = providers.mapNotNull { runCatching { manager.getLastKnownLocation(it) }.getOrNull() }
-            .filter { System.currentTimeMillis() - it.time in 0..5 * 60 * 1000L }.maxByOrNull { it.time }
-        if (cached != null) {
-            setCurrentLocation(cached)
-        } else {
-            originStatusView?.text = "Getting current location…"
+        originStatusView?.text = "Getting current location…"
+        locationJob = pageScope.launch(pageErrors) {
+            var best: Location? = null
+            val ready = kotlinx.coroutines.CompletableDeferred<Location>()
             val listener = object : LocationListener {
                 override fun onLocationChanged(location: Location) {
-                    setCurrentLocation(location)
-                    locationJob?.cancel()
+                    val age = android.os.SystemClock.elapsedRealtimeNanos() - location.elapsedRealtimeNanos
+                    if (age !in 0L..10_000_000_000L || !location.hasAccuracy() ||
+                        !location.accuracy.isFinite() || location.accuracy < 0f) return
+                    if (location.accuracy < (best?.accuracy ?: Float.MAX_VALUE)) best = location
+                    if (location.accuracy <= 25f || !precise) ready.complete(location)
                 }
                 @Deprecated("Deprecated by Android") override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) = Unit
                 override fun onProviderEnabled(provider: String) = Unit
                 override fun onProviderDisabled(provider: String) = Unit
             }
-            locationJob = pageScope.launch(pageErrors) {
-                try {
-                    val registered = providers.count { provider ->
-                        runCatching { manager.requestLocationUpdates(provider, 0L, 0f, listener, Looper.getMainLooper()) }.isSuccess
-                    }
-                    if (registered > 0) delay(20_000)
-                    originStatusView?.text = "No location fix received. Set your mandi in Profile, or enable device location and retry."
-                } finally {
-                    manager.removeUpdates(listener)
+            val fix = try {
+                val registered = providers.count { provider ->
+                    runCatching { manager.requestLocationUpdates(provider, 0L, 0f, listener, Looper.getMainLooper()) }.isSuccess
                 }
+                // Give GPS a chance to improve a network fix before accepting it.
+                if (registered == 0) null else kotlinx.coroutines.withTimeoutOrNull(6000) { ready.await() }
+                    ?: best ?: kotlinx.coroutines.withTimeoutOrNull(14000) {
+                        while (best == null) delay(250)
+                        best
+                    }
+            } finally {
+                manager.removeUpdates(listener)
+            }
+            if (fix == null) {
+                originStatusView?.text = "No location fix received. Set your mandi in Profile, or enable device location and retry."
+            } else {
+                setCurrentLocation(fix)
+                if (currentLocationOrigin != null) onReady()
             }
         }
     }
@@ -653,7 +693,7 @@ class MainActivity : AppCompatActivity() {
             return
         }
         currentLocationOrigin = point
-        originStatusView?.text = "Origin · current location (${String.format(Locale.US, "%.4f, %.4f", location.latitude, location.longitude)})"
+        originStatusView?.text = "Origin · current location (${String.format(Locale.US, "%.5f, %.5f", location.latitude, location.longitude)}) · ±${location.accuracy.roundToInt()} m"
     }
 
     override fun onStop() {
@@ -680,20 +720,43 @@ class MainActivity : AppCompatActivity() {
         if (token != null) {
             com.google.android.material.button.MaterialButton(this, null, com.google.android.material.R.attr.borderlessButtonStyle).apply {
                 text = "Log out"
+                setIconResource(R.drawable.ic_logout)
+                iconGravity = com.google.android.material.button.MaterialButton.ICON_GRAVITY_END
+                iconTint = android.content.res.ColorStateList.valueOf(getColor(R.color.green_dark))
+                iconSize = 23.dp
+                iconPadding = 7.dp
+                setPaddingRelative(10.dp, 0, 12.dp, 0)
+                minimumHeight = 48.dp
                 setTextColor(getColor(R.color.green_dark))
                 setOnClickListener {
-                    AccountApi.clearSession(this@MainActivity)
+                    if (accountRequestRunning) return@setOnClickListener
+                    leaveAccount()
                     showTab("profile")
                 }
             }.also { header.addView(it) }
         }
-        body.addView(header, match())
-        text(body, if (token == null) "Create an account or log in to sync your profile." else "Your account and saved farming preferences.", 14, false)
+        val settingsButton = ImageButton(this).apply {
+            setPadding(11.dp, 11.dp, 11.dp, 11.dp)
+            scaleType = ImageView.ScaleType.CENTER_INSIDE
+            setImageResource(R.drawable.ic_settings)
+            contentDescription = "Settings · Data & refresh"
+            androidx.appcompat.widget.TooltipCompat.setTooltipText(this, contentDescription)
+            background = android.graphics.drawable.RippleDrawable(
+                android.content.res.ColorStateList.valueOf(0x33256B45),
+                android.graphics.drawable.GradientDrawable().apply {
+                    shape = android.graphics.drawable.GradientDrawable.OVAL
+                    setColor(getColor(R.color.card_surface))
+                }, null
+            )
+            setOnClickListener { showTab("settings") }
+        }
+        body.pageHeader(header, settingsButton)
+        text(body, if (token == null) "Guest · Preferences stay on this device. Log in to sync across devices." else "Save preferences to update your account and this device.", 14, false)
         val email = EditText(this).apply {
             hint = "Email address"
             inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
             setSingleLine(true)
-            setText(prefs.getString("account-email", ""))
+            if (token != null) setText(prefs.getString("account-email", ""))
             minHeight = 52.dp
         }
         val password = EditText(this).apply {
@@ -711,6 +774,7 @@ class MainActivity : AppCompatActivity() {
         val district = Spinner(this).apply { contentDescription = "Your district"; tag = "profile-district" }
         val mandi = Spinner(this).apply { contentDescription = "Your mandi"; tag = "profile-mandi" }
         val crop = Spinner(this).apply { contentDescription = "Preferred crop" }
+        val sync = if (token != null) badge(body, "Checking account…") else null
         val identityLine = if (token != null) TextView(this).apply {
             text = listOf(prefs.getString("name", "").orEmpty(), prefs.getString("account-email", "").orEmpty()).filter { it.isNotBlank() }.joinToString(" · ")
             maxLines = 1
@@ -718,13 +782,25 @@ class MainActivity : AppCompatActivity() {
             textSize = 14f
             setTextColor(getColor(R.color.muted))
             setPadding(0, 4.dp, 0, 8.dp)
-        }.also { body.addView(it, match()); badge(body, "Synced") } else null
-        text(body, "District", 14, true)
-        body.addView(district, match())
-        text(body, "Mandi", 14, true)
-        body.addView(mandi, match())
-        text(body, "Preferred crop", 14, true)
-        body.addView(crop, match())
+        }.also { body.addView(it, match()) } else null
+        val fields = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(16.dp, 6.dp, 16.dp, 12.dp)
+            background = android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = 18.dp.toFloat()
+                setColor(getColor(R.color.card_surface))
+                setStroke(1.dp, getColor(R.color.pale_green))
+            }
+        }
+        body.addView(fields, match().apply { topMargin = 6.dp; bottomMargin = 12.dp })
+        val selectors = listOf(district, mandi, crop)
+        selectors.forEach { it.minimumHeight = 48.dp; it.isEnabled = false }
+        text(fields, "District", 14, true)
+        fields.addView(district, match())
+        text(fields, "Mandi", 14, true)
+        fields.addView(mandi, match())
+        text(fields, "Preferred crop", 14, true)
+        fields.addView(crop, match())
         pageScope.launch(pageErrors) {
             val (crops, districts) = withContext(Dispatchers.IO) { CropCommodityFilter.crops(dao.commodities()) to dao.districtsWithPrices() }
             crop.adapter = ArrayAdapter(this@MainActivity, android.R.layout.simple_spinner_dropdown_item, crops)
@@ -733,20 +809,27 @@ class MainActivity : AppCompatActivity() {
             val savedDistrictIndex = districts.indexOfFirst { it.equals(prefs.getString("district", null), true) }.coerceAtLeast(0)
             if (districts.isNotEmpty()) district.setSelection(savedDistrictIndex, false)
             suspend fun updateMandis(preferredName: String?) {
-                val reports = districts.getOrNull(district.selectedItemPosition)?.let { chosen ->
+                val position = district.selectedItemPosition
+                val reports = districts.getOrNull(position)?.let { chosen ->
                     withContext(Dispatchers.IO) { dao.mandisWithLatestDate(chosen) }
                 }.orEmpty()
+                if (position != district.selectedItemPosition) return
                 val entries = reports.map { "${it.name} · latest ${it.latestDate}" }
                 mandi.adapter = ArrayAdapter(this@MainActivity, android.R.layout.simple_spinner_dropdown_item, entries)
                 val index = reports.indexOfFirst { it.name.equals(preferredName, true) }
                 if (index >= 0) mandi.setSelection(index, false)
             }
             if (districts.isNotEmpty()) updateMandis(prefs.getString("mandi", null))
+            var loadedDistrict = district.selectedItemPosition
             var applyingProfile = true
             district.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
                 override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = Unit
                 override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: android.view.View?, position: Int, id: Long) {
-                    if (!applyingProfile) pageScope.launch(pageErrors) { updateMandis(null) }
+                    if (!applyingProfile && position != loadedDistrict) {
+                        loadedDistrict = position
+                        mandi.adapter = null
+                        pageScope.launch(pageErrors) { updateMandis(null) }
+                    }
                 }
             }
             if (token != null) {
@@ -754,58 +837,71 @@ class MainActivity : AppCompatActivity() {
                     profileTitle.text = user.name.ifBlank { "Your account" }
                     name.setText(user.name)
                     identityLine?.text = listOf(user.name, user.email).filter { it.isNotBlank() }.joinToString(" · ")
-                    prefs.edit().putString("account-email", user.email).apply()
+                    prefs.edit().putBoolean("account-active", true).putString("account-email", user.email).apply()
                     val districtIndex = districts.indexOfFirst { it.equals(user.district, true) }
                     if (districtIndex >= 0) district.setSelection(districtIndex, false)
+                    loadedDistrict = district.selectedItemPosition
                     updateMandis(user.mandi)
+                    sync?.text = "Synced"
                     crop.setSelection(crops.indexOf(user.preferredCrop).coerceAtLeast(0))
                     saveAccountProfile(user.email, user.name, user.district, user.mandi.orEmpty(), user.preferredCrop)
                 }.onFailure { error ->
+                    if (error is CancellationException) throw error
+                    sync?.text = "Offline · Showing last saved preferences"
                     if (error is retrofit2.HttpException && error.code() == 401) {
-                        AccountApi.clearSession(this@MainActivity)
+                        leaveAccount()
                         Toast.makeText(this@MainActivity, "Session expired. Log in again.", Toast.LENGTH_LONG).show()
                         showTab("profile")
                     } else Toast.makeText(this@MainActivity, "Could not sync profile. Check your connection.", Toast.LENGTH_LONG).show()
                 }
             }
             applyingProfile = false
+            selectors.forEach { it.isEnabled = true }
         }
         if (token == null) {
             button(body, "Save preferences") {
+                if (!mandi.isEnabled || mandi.selectedItem == null) return@button
                 saveLocalProfile(name, district, mandi, crop)
                 Toast.makeText(this, "Preferences saved on this device.", Toast.LENGTH_SHORT).show()
                 binding.bottomNav.selectedItemId = R.id.nav_home
             }
-            button(body, "Log in") { showAccountDialog(false, name, email, password) { dialog ->
-                val request = AccountRequest(email.text.toString().trim(), password.text.toString())
-                if (request.email.isBlank() || request.password.isNullOrBlank()) {
-                    Toast.makeText(this, "Enter your email and password.", Toast.LENGTH_LONG).show()
-                } else accountAction("Logging in…") {
-                    val user = AccountApi.logIn(this@MainActivity, request)
-                    saveAccountProfile(user.email, user.name, user.district, user.mandi.orEmpty(), user.preferredCrop)
-                    dialog.dismiss()
-                    Toast.makeText(this@MainActivity, "Logged in. Profile synced.", Toast.LENGTH_SHORT).show()
-                    showTab("profile")
-                }
-            } }
-            button(body, "Sign up") { showAccountDialog(true, name, email, password) { dialog ->
-                val request = accountRequest(email.text.toString(), password.text.toString(), name, district, mandi, crop)
-                when {
-                    request.email.isBlank() || request.district.isNullOrBlank() || request.preferredCrop.isNullOrBlank() ->
-                        Toast.makeText(this, "Choose your district, mandi, and preferred crop.", Toast.LENGTH_LONG).show()
-                    (request.password?.length ?: 0) < 8 -> Toast.makeText(this, "Password must be at least 8 characters.", Toast.LENGTH_LONG).show()
-                    else -> accountAction("Creating account…") {
-                        val user = AccountApi.signUp(this@MainActivity, request)
+            val actions = LinearLayout(this)
+            body.addView(actions, match())
+            button(actions, "Log in") {
+                showAccountDialog(false, name, email, password) { dialog ->
+                    val request = AccountRequest(email.text.toString().trim(), password.text.toString())
+                    if (request.email.isBlank() || request.password.isNullOrBlank()) {
+                        Toast.makeText(this, "Enter your email and password.", Toast.LENGTH_LONG).show()
+                    } else accountAction("Logging in…") {
+                        val user = AccountApi.logIn(this@MainActivity, request)
                         saveAccountProfile(user.email, user.name, user.district, user.mandi.orEmpty(), user.preferredCrop)
                         dialog.dismiss()
-                        Toast.makeText(this@MainActivity, "Account created and profile synced.", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this@MainActivity, "Logged in. Profile synced.", Toast.LENGTH_SHORT).show()
                         showTab("profile")
                     }
                 }
-            } }
+            }
+            button(actions, "Sign up") {
+                if (!mandi.isEnabled || mandi.selectedItem == null) return@button
+                showAccountDialog(true, name, email, password) { dialog ->
+                    val request = accountRequest(email.text.toString(), password.text.toString(), name, district, mandi, crop)
+                    when {
+                        request.email.isBlank() || request.district.isNullOrBlank() || request.preferredCrop.isNullOrBlank() ->
+                            Toast.makeText(this, "Choose your district, mandi, and preferred crop.", Toast.LENGTH_LONG).show()
+                        (request.password?.length ?: 0) < 8 -> Toast.makeText(this, "Password must be at least 8 characters.", Toast.LENGTH_LONG).show()
+                        else -> accountAction("Creating account…") {
+                            val user = AccountApi.signUp(this@MainActivity, request)
+                            saveAccountProfile(user.email, user.name, user.district, user.mandi.orEmpty(), user.preferredCrop)
+                            dialog.dismiss()
+                            Toast.makeText(this@MainActivity, "Account created and profile synced.", Toast.LENGTH_SHORT).show()
+                            showTab("profile")
+                        }
+                    }
+                }
+            }
         } else {
             button(body, "Save preferences") {
-                saveLocalProfile(name, district, mandi, crop)
+                if (!mandi.isEnabled || mandi.selectedItem == null) return@button
                 val request = accountRequest(prefs.getString("account-email", "").orEmpty(), "", name, district, mandi, crop)
                 if (request.district.isNullOrBlank() || request.preferredCrop.isNullOrBlank()) {
                     Toast.makeText(this, "Choose your district, mandi, and preferred crop.", Toast.LENGTH_LONG).show()
@@ -817,16 +913,6 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
-        TextView(this).apply {
-            text = "Settings · Data & refresh"
-            textSize = 13f
-            setTextColor(getColor(R.color.green_dark))
-            setPadding(0, 12.dp, 0, 12.dp)
-            minHeight = 48.dp
-            isClickable = true
-            isFocusable = true
-            setOnClickListener { showTab("settings") }
-        }.also { body.addView(it, match()) }
     }
 
     private fun showAccountDialog(
@@ -847,16 +933,21 @@ class MainActivity : AppCompatActivity() {
             val layout = com.google.android.material.textfield.TextInputLayout(this).apply {
                 boxBackgroundMode = com.google.android.material.textfield.TextInputLayout.BOX_BACKGROUND_OUTLINE
                 hint = input.hint
+                if (input === password) endIconMode = com.google.android.material.textfield.TextInputLayout.END_ICON_PASSWORD_TOGGLE
 
             }
+            input.typeface = android.graphics.Typeface.DEFAULT
+            input.textSize = 15f
             input.background = null
             input.setPadding(12.dp, 12.dp, 12.dp, 12.dp)
             layout.addView(input, match())
             layout.isHintEnabled = false // Restore hints to the attached input for accessibility.
             panel.addView(layout, match().apply { bottomMargin = 12.dp })
         }
+        text(panel, if (signUp) "Create an account with your selected mandi and crop." else "Continue to your saved mandi and crop.", 14, false)
         if (signUp) field(name)
         field(email)
+        password.transformationMethod = android.text.method.PasswordTransformationMethod.getInstance()
         password.hint = if (signUp) "Password (8+ characters)" else "Password"
         field(password)
         lateinit var dialog: androidx.appcompat.app.AlertDialog
@@ -893,8 +984,23 @@ class MainActivity : AppCompatActivity() {
             .putString("crop", crop.selectedItem?.toString().orEmpty()).apply()
     }
 
+    private val profileKeys = listOf("name", "district", "mandi", "crop")
+
+    private fun leaveAccount() {
+        AccountApi.clearSession(this)
+        val editor = prefs.edit().remove("account-email").remove("account-active")
+        for (key in profileKeys) {
+            editor.putString(key, prefs.getString("guest-$key", null)).remove("guest-$key")
+        }
+        editor.apply()
+    }
+
     private fun saveAccountProfile(email: String, name: String, district: String, mandi: String, crop: String) {
-        prefs.edit().putString("account-email", email).putString("name", name)
+        val editor = prefs.edit()
+        if (!prefs.getBoolean("account-active", false)) {
+            for (key in profileKeys) editor.putString("guest-$key", prefs.getString(key, null))
+        }
+        editor.putBoolean("account-active", true).putString("account-email", email).putString("name", name)
             .putString("district", district).putString("mandi", mandi).putString("crop", crop).apply()
     }
 
@@ -914,6 +1020,8 @@ class MainActivity : AppCompatActivity() {
                         401 -> "Email or password is incorrect."
                         else -> "Account service error (${error.code()})."
                     }
+                } else if (error is java.io.IOException && com.cropcompass.app.BuildConfig.BACKEND_BASE_URL.startsWith("http://10.0.2.2:")) {
+                    "Local account server unavailable. Check the Mac server and USB debugging connection."
                 } else error.message?.takeIf { it.contains("backend URL") }
                     ?: "Could not reach the account service. Check that the backend is running."
                 Toast.makeText(this@MainActivity, message, Toast.LENGTH_LONG).show()
@@ -979,12 +1087,71 @@ class MainActivity : AppCompatActivity() {
 
     private fun settings(body: LinearLayout) {
         heading(body, "Settings")
-        text(body, "Data & refresh", 18, true)
-        text(body, "Karnataka mandi prices refresh when online. Cached reports stay available offline.", 14, false)
+        fun section(title: String): LinearLayout {
+            val panel = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(16.dp, 8.dp, 16.dp, 14.dp)
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    cornerRadius = 18.dp.toFloat()
+                    setColor(getColor(R.color.card_surface))
+                    setStroke(1.dp, getColor(R.color.pale_green))
+                }
+            }
+            body.addView(panel, match().apply { bottomMargin = 14.dp })
+            text(panel, title, 18, true)
+            return panel
+        }
+
+        val appearance = section("Appearance")
+        val modes = listOf("Light" to AppCompatDelegate.MODE_NIGHT_NO,
+            "Dark" to AppCompatDelegate.MODE_NIGHT_YES, "System" to AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
+        val themes = com.google.android.material.button.MaterialButtonToggleGroup(this).apply {
+            isSingleSelection = true
+            isSelectionRequired = true
+        }
+        val current = AppCompatDelegate.getDefaultNightMode()
+        modes.forEach { (label, mode) ->
+            val choice = com.google.android.material.button.MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+                id = android.view.View.generateViewId()
+                text = label
+                isAllCaps = false
+                minWidth = 0
+                setPadding(4.dp, 0, 4.dp, 0)
+                minHeight = 52.dp
+                val states = arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf())
+                backgroundTintList = android.content.res.ColorStateList(states, intArrayOf(getColor(R.color.green), getColor(R.color.card_surface)))
+                setTextColor(android.content.res.ColorStateList(states, intArrayOf(getColor(R.color.cream), getColor(R.color.ink))))
+                strokeColor = android.content.res.ColorStateList.valueOf(getColor(R.color.green))
+                setOnClickListener {
+                    if (mode != AppCompatDelegate.getDefaultNightMode()) {
+                        prefs.edit().putInt("theme-mode", mode).apply()
+                        AppCompatDelegate.setDefaultNightMode(mode)
+                    }
+                }
+            }
+            themes.addView(choice, LinearLayout.LayoutParams(0, -2, 1f))
+            if (mode == current) themes.check(choice.id)
+        }
+        appearance.addView(themes, match())
+        text(appearance, "System follows your phone’s appearance.", 13, false)
+
+        val data = section("Data & refresh")
+        data.addView(com.google.android.material.materialswitch.MaterialSwitch(this).apply {
+            text = "Automatic price updates"
+            setTextColor(getColor(R.color.ink))
+            minHeight = 48.dp
+            switchPadding = 12.dp
+            isChecked = PriceRefreshSchedule.enabled(context)
+            setOnCheckedChangeListener { _, enabled ->
+                prefs.edit().putBoolean("automatic-refresh", enabled).apply()
+                PriceRefreshSchedule.ensure(context)
+            }
+        }, match())
+        text(data, "Update daily when online and at launch after 12 hours. Manual refresh is always available.", 13, false)
         val status = TextView(this).apply { textSize = 13f; setTextColor(getColor(R.color.muted)); setPadding(0, 8.dp, 0, 8.dp) }
-        body.addView(status, match())
+        data.addView(status, match())
         val history = TextView(this).apply { textSize = 13f; setTextColor(getColor(R.color.muted)); setPadding(0, 4.dp, 0, 8.dp) }
-        body.addView(history, match())
+        data.addView(history, match())
         renderStoredHistory(history)
         val last = LivePriceRefresh.lastRefreshed(this)
         status.text = when {
@@ -992,7 +1159,7 @@ class MainActivity : AppCompatActivity() {
             last > 0 -> "Last refreshed ${SimpleDateFormat("dd MMM yyyy, h:mm a", Locale.getDefault()).format(Date(last))}"
             else -> "Live refresh has not completed. Showing bundled offline prices."
         }
-        button(body, "Refresh prices now") {
+        button(data, "Refresh prices now") {
             pageScope.launch(pageErrors) {
                 status.text = "Refreshing Karnataka prices…"
                 val result = refreshLivePrices(showMessage = false)
@@ -1001,6 +1168,22 @@ class MainActivity : AppCompatActivity() {
                 renderStoredHistory(history)
             }
         }
+        val markets = section("Mandi search")
+        text(markets, "Default search radius", 14, true)
+        markets.addView(Spinner(this).apply {
+            contentDescription = "Default search radius"
+            minimumHeight = 48.dp
+            adapter = ArrayAdapter(this@MainActivity, android.R.layout.simple_spinner_dropdown_item, radiusOptions)
+            setSelection(defaultRadius, false)
+            onItemSelectedListener = selectionListener { prefs.edit().putInt("default-radius", it).apply() }
+        }, match())
+        text(markets, "Distances are estimates, not mapped routes. Your GPS location stays on this phone.", 13, false)
+        button(markets, "Manage location permission") {
+            startActivity(android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                android.net.Uri.parse("package:$packageName")))
+        }
+        val about = section("About Crop Compass")
+        text(about, "Version ${com.cropcompass.app.BuildConfig.VERSION_NAME} · Karnataka\nMarket prices from AGMARKNET via data.gov.in\nLocations: GeoNames (CC BY 4.0) and © OpenStreetMap contributors (ODbL)", 14, false)
         button(body, "Back to profile") { showTab("profile") }
     }
 
@@ -1111,12 +1294,14 @@ class MainActivity : AppCompatActivity() {
         val version = root.optInt("version", 1)
         if (prefs.getInt("mandi-coordinates-version", 0) >= version) return@withContext
         val rows = root.getJSONArray("mandis")
-        for (index in 0 until rows.length()) {
-            val row = rows.getJSONObject(index)
-            dao.updateMandiCoordinates(
-                row.getString("market"), row.getString("district"), row.getDouble("lat"), row.getDouble("lng"),
-                row.getString("geoConfidence")
-            )
+        CropDatabase.get(this@MainActivity).withTransaction {
+            for (index in 0 until rows.length()) {
+                val row = rows.getJSONObject(index)
+                dao.updateMandiCoordinates(
+                    row.getString("market"), row.getString("district"), row.getDouble("lat"), row.getDouble("lng"),
+                    row.getString("geoConfidence")
+                )
+            }
         }
         prefs.edit().putInt("mandi-coordinates-version", version).putString("mandi-coordinates-hash", assetHash).apply()
     }
@@ -1186,7 +1371,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun heading(parent: LinearLayout, value: String) = text(parent, value, 26, true)
+    private fun heading(parent: LinearLayout, value: String) = parent.pageHeader(value)
 
     /** Bound initial view inflation while retaining access to every reported row. */
     private fun <T> pagedRows(parent: LinearLayout, rows: List<T>, render: (LinearLayout, T) -> Unit) {
@@ -1271,7 +1456,11 @@ class MainActivity : AppCompatActivity() {
             android.util.Log.d("CropCompassNavigation", "Tapped $label on $currentPage")
             action()
         } }
-        parent.addView(view, match())
+        if (parent.orientation == LinearLayout.HORIZONTAL && label in listOf("Log in", "Sign up")) {
+            view.backgroundTintList = android.content.res.ColorStateList.valueOf(getColor(R.color.pale_green))
+            view.setTextColor(getColor(R.color.green_dark))
+            parent.addView(view, LinearLayout.LayoutParams(0, -2, 1f).apply { if (label == "Log in") marginEnd = 10.dp })
+        } else parent.addView(view, match())
     }
     private fun selectionListener(onSelected: (Int) -> Unit) = object : android.widget.AdapterView.OnItemSelectedListener {
         override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = Unit

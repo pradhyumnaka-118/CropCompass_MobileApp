@@ -135,7 +135,7 @@ object LivePriceRefresh {
 
 class PriceRefreshWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result = try {
-        LivePriceRefresh.refresh(applicationContext)
+        if (PriceRefreshSchedule.enabled(applicationContext)) LivePriceRefresh.refresh(applicationContext)
         Result.success()
     } catch (cancelled: CancellationException) {
         throw cancelled
@@ -147,7 +147,14 @@ class PriceRefreshWorker(context: Context, params: WorkerParameters) : Coroutine
 }
 
 object PriceRefreshSchedule {
+    fun enabled(context: Context) = context.getSharedPreferences("crop-compass-profile", Context.MODE_PRIVATE)
+        .getBoolean("automatic-refresh", true)
+
     fun ensure(context: Context) {
+        if (!enabled(context)) {
+            WorkManager.getInstance(context).cancelUniqueWork("karnataka-price-refresh")
+            return
+        }
         val request = PeriodicWorkRequestBuilder<PriceRefreshWorker>(24, TimeUnit.HOURS)
             .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
             .build()

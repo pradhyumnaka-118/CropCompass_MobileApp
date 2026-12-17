@@ -50,11 +50,16 @@ interface AccountService {
 object AccountApi {
     private const val PREFS = "crop-compass-account-session"
     private val service: AccountService by lazy {
-        val base = BuildConfig.BACKEND_BASE_URL.trim().let { if (it.endsWith('/')) it else "$it/" }
-        require(base.startsWith("https://") || base.startsWith("http://10.0.2.2:")) {
+        val configured = BuildConfig.BACKEND_BASE_URL.trim()
+        val emulator = android.os.Build.HARDWARE in setOf("ranchu", "goldfish")
+        val endpoint = if (BuildConfig.DEBUG && !emulator && configured == "http://10.0.2.2:8000/")
+            "http://127.0.0.1:8000/" else configured
+        val base = endpoint.let { if (it.endsWith('/')) it else "$it/" }
+        require(base.startsWith("https://") || (BuildConfig.DEBUG && base in setOf("http://10.0.2.2:8000/", "http://127.0.0.1:8000/"))) {
             "Set CROP_COMPASS_BACKEND_URL to an HTTPS backend URL (or the local Android emulator URL)."
         }
         val client = OkHttpClient.Builder()
+            .followRedirects(false)
             .addInterceptor(Interceptor { chain ->
                 val request = chain.request().newBuilder()
                     .header("Accept", "application/json")

@@ -111,4 +111,4 @@ app.use((error, _req, res, _next) => {
   console.error('Request failed:', error.message);
   return res.status(500).json({ error: 'Server error.' });
 });
-app.listen(port, '0.0.0.0', () => console.log(`CropCompass account API listening on port ${port}; database: ${dbPath}`));
+app.listen(port, process.env.HOST || '127.0.0.1', () => console.log(`CropCompass account API listening on port ${port}; database: ${dbPath}`));

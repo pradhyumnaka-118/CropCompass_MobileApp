@@ -1,5 +1,6 @@
 package com.cropcompass.app.ui
 
+import androidx.core.widget.doAfterTextChanged
 import android.content.Context
 import android.content.SharedPreferences
 import android.graphics.Color
@@ -80,7 +81,7 @@ class CompareDatesScreen(
     private var initialDatePickersPending = true
     private var openDateBAfterDateA = false
     private var loadJob: Job? = null
-    private lateinit var commoditySpinner: Spinner
+    private lateinit var cropPicker: MaterialButton
     private lateinit var marketSpinner: Spinner
     private lateinit var varietySpinner: Spinner
     private lateinit var varietyLabel: TextView
@@ -102,7 +103,15 @@ class CompareDatesScreen(
         if (prefs.getBoolean("sample-data", false)) badge("SAMPLE DATA")
 
         labeled("Commodity")
-        commoditySpinner = spinner().also { body.addView(it, match()) }
+        cropPicker = MaterialButton(context, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+            contentDescription = "Choose commodity"
+            isEnabled = false
+            isAllCaps = false
+            gravity = Gravity.START or Gravity.CENTER_VERTICAL
+            icon = context.getDrawable(R.drawable.ic_menu_search)
+            iconGravity = MaterialButton.ICON_GRAVITY_END
+            minHeight = 52.dp
+        }.also { body.addView(it, match()) }
         labeled("Mandi")
         marketSpinner = spinner().apply { contentDescription = "Mandi selector" }.also { body.addView(it, match()) }
         varietyLabel = labeled("Variety")
@@ -122,7 +131,7 @@ class CompareDatesScreen(
         dateBButton = MaterialButton(context).apply { text = "Date B"; isAllCaps = false }
         dateRow.addView(dateAButton, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = 6.dp })
         dateRow.addView(dateBButton, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = 6.dp })
-        body.addView(dateRow, match().apply { topMargin = 4.dp })
+        body.addView(dateRow, match().apply { topMargin = 18.dp })
         dateNote = text(body, "Choose report dates.", 12, false)
 
         val chips = ChipGroup(context).apply {
@@ -131,7 +140,6 @@ class CompareDatesScreen(
             chipSpacingVertical = 2.dp
         }
         listOf(
-            "Today vs yesterday" to 1,
             "Today vs 7 days ago" to 7,
             "Today vs 30 days ago" to 30,
             "Today vs 6 months ago" to 182,
@@ -178,10 +186,10 @@ class CompareDatesScreen(
                     return@launch
                 }
                 val allOption = "All Karnataka mandis"
-                commoditySpinner.adapter = adapter(crops)
                 val savedCrop = initialCommodity ?: prefs.getString("crop", null)
                 val cropIndex = crops.indexOfFirst { it.equals(savedCrop, true) }.takeIf { it >= 0 } ?: 0
-                commoditySpinner.setSelection(cropIndex, false)
+                cropPicker.text = crops[cropIndex]
+                cropPicker.isEnabled = true
                 commodity = crops[cropIndex]
 
                 val savedMarket = initialMarket
@@ -193,22 +201,25 @@ class CompareDatesScreen(
                 val defaultMarket = savedMarket ?: districtMarket
                 updateMandiOptions(defaultMarket)
 
-                commoditySpinner.onItemSelectedListener = selectionListener { index ->
-                    if (!suppressSelection && commodity != crops[index]) {
-                        commodity = crops[index]
-                        selectedA = null
-                        selectedB = null
-                        requestedA = null
-                        requestedB = null
-                        variety = null
-                        grade = null
-                        gradeLabel.visibility = View.GONE
-                        gradeSpinner.visibility = View.GONE
-                        clearResultsForSearch()
-                        loadJob?.cancel()
-                        loadJob = scope.launch {
-                            updateMandiOptions(market)
-                            refreshAvailability()
+                cropPicker.setOnClickListener {
+                    pickCrop(crops) { selected ->
+                        if (!suppressSelection && commodity != selected) {
+                            commodity = selected
+                            cropPicker.text = selected
+                            selectedA = null
+                            selectedB = null
+                            requestedA = null
+                            requestedB = null
+                            variety = null
+                            grade = null
+                            gradeLabel.visibility = View.GONE
+                            gradeSpinner.visibility = View.GONE
+                            clearResultsForSearch()
+                            loadJob?.cancel()
+                            loadJob = scope.launch {
+                                updateMandiOptions(market)
+                                refreshAvailability()
+                            }
                         }
                     }
                 }
@@ -720,7 +731,36 @@ class CompareDatesScreen(
         it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
     }
 
-    private fun spinner() = Spinner(context)
+    private fun pickCrop(crops: List<String>, select: (String) -> Unit) {
+        val query = android.widget.EditText(context).apply {
+            hint = "Search crops"
+            setSingleLine(true)
+        }
+        val choices = ArrayAdapter(context, android.R.layout.simple_list_item_1, crops.toMutableList())
+        val list = android.widget.ListView(context).apply { adapter = choices }
+        val panel = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(20.dp, 8.dp, 20.dp, 0)
+            addView(query, match())
+            addView(list, LinearLayout.LayoutParams(-1, 0, 1f))
+        }
+        val dialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
+            .setTitle("Choose a crop").setView(panel).setNegativeButton("Cancel", null).show()
+        query.doAfterTextChanged { value ->
+            val term = value.toString().trim()
+            choices.setNotifyOnChange(false)
+            choices.clear()
+            choices.addAll(crops.filter { it.contains(term, ignoreCase = true) })
+            choices.notifyDataSetChanged()
+            query.error = if (choices.isEmpty) "No matching crops" else null
+        }
+        list.setOnItemClickListener { _, _, index, _ ->
+            choices.getItem(index)?.let(select)
+            dialog.dismiss()
+        }
+    }
+
+    private fun spinner() = Spinner(context).apply { minimumHeight = 48.dp }
 
     private fun setLoading(value: Boolean) {
         searchButton.isEnabled = !value && selectedA != null && selectedB != null
@@ -746,7 +786,7 @@ class CompareDatesScreen(
         errorState.visibility = View.VISIBLE
     }
 
-    private fun heading(value: String) = text(body, value, 26, true)
+    private fun heading(value: String) = body.pageHeader(value)
     private fun labeled(value: String) = text(body, value, 14, true)
     private fun text(parent: LinearLayout, value: String, size: Int, bold: Boolean): TextView = TextView(context).apply {
         text = value

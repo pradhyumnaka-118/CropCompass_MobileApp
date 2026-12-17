@@ -1,6 +1,6 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:id="@+id/nav_home" android:title="@string/nav_today" android:icon="@android:drawable/ic_menu_view" />
-    <item android:id="@+id/nav_best" android:title="@string/nav_best" android:icon="@android:drawable/ic_menu_search" />
-    <item android:id="@+id/nav_analytics" android:title="@string/nav_analytics" android:icon="@android:drawable/ic_menu_sort_by_size" />
-    <item android:id="@+id/nav_profile" android:title="@string/nav_profile" android:icon="@android:drawable/ic_menu_myplaces" />
+    <item android:id="@+id/nav_home" android:title="@string/nav_today" android:icon="@drawable/ic_menu_view" />
+    <item android:id="@+id/nav_best" android:title="@string/nav_best" android:icon="@drawable/ic_menu_search" />
+    <item android:id="@+id/nav_analytics" android:title="@string/nav_analytics" android:icon="@drawable/ic_menu_sort_by_size" />
+    <item android:id="@+id/nav_profile" android:title="@string/nav_profile" android:icon="@drawable/ic_menu_myplaces" />
 </menu>

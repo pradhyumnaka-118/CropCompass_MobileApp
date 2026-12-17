@@ -1,29 +1,29 @@
 {
-  "version": 1,
+  "version": 2,
   "mandis": [
     {
       "market": "Badami APMC",
       "district": "Bagalkot",
-      "lat": 16.1793224,
-      "lng": 75.6999315,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 15.91495,
+      "lng": 75.67683,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1278017 · Badami"
     },
     {
       "market": "Bagalakot APMC",
       "district": "Bagalkot",
-      "lat": 16.1793224,
-      "lng": 75.6999315,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 16.18673,
+      "lng": 75.69614,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1277936 · Bagalkot"
     },
     {
       "market": "Bagalkot APMC",
       "district": "Bagalkot",
-      "lat": 16.1793224,
-      "lng": 75.6999315,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 16.18673,
+      "lng": 75.69614,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1277936 · Bagalkot"
     },
     {
       "market": "Bagalkot(Bigali) APMC",
@@ -36,2162 +36,2226 @@
     {
       "market": "Bilagi APMC",
       "district": "Bagalkot",
-      "lat": 16.1793224,
-      "lng": 75.6999315,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 16.34714,
+      "lng": 75.61804,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1275619 · Bilgi"
     },
     {
       "market": "Hungund APMC",
       "district": "Bagalkot",
-      "lat": 16.1793224,
-      "lng": 75.6999315,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 16.06213,
+      "lng": 76.0586,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1269876 · Hungund"
     },
     {
       "market": "Jamakhandi APMC",
       "district": "Bagalkot",
-      "lat": 16.1793224,
-      "lng": 75.6999315,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 16.50461,
+      "lng": 75.29146,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1269328 · Jamkhandi"
     },
     {
       "market": "Mahalingapur APMC",
       "district": "Bagalkot",
-      "lat": 16.1793224,
-      "lng": 75.6999315,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 16.3888,
+      "lng": 75.10873,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1264457 · Mahalingpur"
     },
     {
       "market": "Mhalingapur APMC",
       "district": "Bagalkot",
-      "lat": 16.1793224,
-      "lng": 75.6999315,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 16.3888,
+      "lng": 75.10873,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1264457 · Mahalingpur"
     },
     {
       "market": "Mudhol APMC",
       "district": "Bagalkot",
-      "lat": 16.1793224,
-      "lng": 75.6999315,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 16.33354,
+      "lng": 75.28305,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1262663 · Mudhol"
     },
     {
       "market": "Badami APMC",
       "district": "Bagalkote",
-      "lat": 16.2903648,
-      "lng": 75.5915819,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 15.91495,
+      "lng": 75.67683,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1278017 · Badami"
     },
     {
       "market": "Bagalkot APMC",
       "district": "Bagalkote",
-      "lat": 16.2903648,
-      "lng": 75.5915819,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 16.18673,
+      "lng": 75.69614,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1277936 · Bagalkot"
     },
     {
       "market": "Bilagi APMC",
       "district": "Bagalkote",
-      "lat": 16.2903648,
-      "lng": 75.5915819,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 16.34714,
+      "lng": 75.61804,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1275619 · Bilgi"
     },
     {
       "market": "Hungund APMC",
       "district": "Bagalkote",
-      "lat": 16.0562674,
-      "lng": 76.0665039,
-      "geoConfidence": "EXACT",
-      "source": "Nominatim market query"
+      "lat": 16.06213,
+      "lng": 76.0586,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1269876 · Hungund"
     },
     {
       "market": "Jamakhandi APMC",
       "district": "Bagalkote",
-      "lat": 16.2903648,
-      "lng": 75.5915819,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 16.50461,
+      "lng": 75.29146,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1269328 · Jamkhandi"
     },
     {
       "market": "Mahalingapur Apmc",
       "district": "Bagalkote",
-      "lat": 16.2903648,
-      "lng": 75.5915819,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 16.3888,
+      "lng": 75.10873,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1264457 · Mahalingpur"
     },
     {
       "market": "Ballari APMC",
       "district": "Ballari",
-      "lat": 15.3483166,
-      "lng": 76.8054883,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 15.14205,
+      "lng": 76.92398,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1276509 · Ballari"
     },
     {
       "market": "SIRGUPPA APMC",
       "district": "Ballari",
-      "lat": 15.3483166,
-      "lng": 76.8054883,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 15.63,
+      "lng": 76.89217,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1256029 · Siruguppa"
     },
     {
       "market": "Bangalore APMC",
       "district": "Bangalore",
-      "lat": 12.9767936,
-      "lng": 77.590082,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 12.97194,
+      "lng": 77.59369,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1277333 · Bengaluru"
     },
     {
       "market": "Binny Mill (F&V), Bangalore APMC",
       "district": "Bangalore",
-      "lat": 12.9767936,
-      "lng": 77.590082,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 12.97194,
+      "lng": 77.59369,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1277333 · Bengaluru"
     },
     {
       "market": "Channapatana APMC",
       "district": "Bangalore",
-      "lat": 12.9767936,
-      "lng": 77.590082,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 12.6583859,
+      "lng": 77.2120068,
+      "geoConfidence": "MARKET",
+      "source": "OpenStreetMap way/1046569112 · APMC Market"
     },
     {
       "market": "Doddaballa Pur APMC",
       "district": "Bangalore",
-      "lat": 12.9767936,
-      "lng": 77.590082,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 13.29452,
+      "lng": 77.53777,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1272473 · Doddaballapura"
     },
     {
       "market": "Hoskote APMC",
       "district": "Bangalore",
-      "lat": 12.9767936,
-      "lng": 77.590082,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 13.0707,
+      "lng": 77.79814,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1269936 · Hoskote"
     },
     {
       "market": "Ramanagara APMC",
       "district": "Bangalore",
-      "lat": 12.9767936,
-      "lng": 77.590082,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 12.7152604,
+      "lng": 77.273351,
+      "geoConfidence": "MARKET",
+      "source": "OpenStreetMap way/1046569106 · APMC Market"
     },
     {
       "market": "Athani APMC",
       "district": "Belagavi",
-      "lat": 16.1587846,
-      "lng": 74.888862,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 16.72613,
+      "lng": 75.06421,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1278208 · Athani"
     },
     {
       "market": "Bailahongal APMC",
       "district": "Belagavi",
-      "lat": 16.1587846,
-      "lng": 74.888862,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 15.8137,
+      "lng": 74.85895,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1277765 · Bail-Hongal"
     },
     {
       "market": "Belgaum APMC",
       "district": "Belagavi",
-      "lat": 16.1587846,
-      "lng": 74.888862,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 15.8869592,
+      "lng": 74.5029607,
+      "geoConfidence": "MARKET",
+      "source": "OpenStreetMap way/641214879 · APMC Market Yard"
     },
     {
       "market": "Gokak APMC",
       "district": "Belagavi",
-      "lat": 16.1587846,
-      "lng": 74.888862,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 16.16901,
+      "lng": 74.82393,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1271067 · Gokak"
     },
     {
       "market": "Kudchi APMC",
       "district": "Belagavi",
-      "lat": 16.1587846,
-      "lng": 74.888862,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 16.62784,
+      "lng": 74.85408,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1265811 · Kudachi"
     },
     {
       "market": "Nandagada APMC",
       "district": "Belagavi",
-      "lat": 16.1587846,
-      "lng": 74.888862,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 15.57746,
+      "lng": 74.56899,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1261974 · Nandgad"
     },
     {
       "market": "Nippani APMC",
       "district": "Belagavi",
-      "lat": 16.1587846,
-      "lng": 74.888862,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 16.4020402,
+      "lng": 74.3842372,
+      "geoConfidence": "TOWN",
+      "source": "OpenStreetMap node/245635917 · Nippani"
     },
     {
       "market": "Ramdurga APMC",
       "district": "Belagavi",
-      "lat": 16.1587846,
-      "lng": 74.888862,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 15.94579,
+      "lng": 75.29785,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1258704 · Ramdurg"
     },
     {
       "market": "Sankeshwar APMC",
       "district": "Belagavi",
-      "lat": 16.1587846,
-      "lng": 74.888862,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 16.25649,
+      "lng": 74.48195,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1257369 · Sankeshwar"
     },
     {
       "market": "Soundati APMC",
       "district": "Belagavi",
-      "lat": 16.1587846,
-      "lng": 74.888862,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 15.76615,
+      "lng": 75.11778,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1256983 · Saundatti"
     },
     {
       "market": "Yaragatti  APMC",
       "district": "Belagavi",
-      "lat": 16.1587846,
-      "lng": 74.888862,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 15.96853,
+      "lng": 75.02517,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1252779 · Yargatti"
     },
     {
       "market": "Athani APMC",
       "district": "Belgaum",
-      "lat": 15.8572666,
-      "lng": 74.5069343,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 16.72613,
+      "lng": 75.06421,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1278208 · Athani"
     },
     {
       "market": "Bailahongal APMC",
       "district": "Belgaum",
-      "lat": 15.8572666,
-      "lng": 74.5069343,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 15.8137,
+      "lng": 74.85895,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1277765 · Bail-Hongal"
     },
     {
       "market": "Belgaum APMC",
       "district": "Belgaum",
-      "lat": 15.8572666,
-      "lng": 74.5069343,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 15.8869592,
+      "lng": 74.5029607,
+      "geoConfidence": "MARKET",
+      "source": "OpenStreetMap way/641214879 · APMC Market Yard"
     },
     {
       "market": "Gokak APMC",
       "district": "Belgaum",
-      "lat": 15.8572666,
-      "lng": 74.5069343,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 16.16901,
+      "lng": 74.82393,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1271067 · Gokak"
     },
     {
       "market": "Kudchi APMC",
       "district": "Belgaum",
-      "lat": 15.8572666,
-      "lng": 74.5069343,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 16.62784,
+      "lng": 74.85408,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1265811 · Kudachi"
     },
     {
       "market": "Nippani APMC",
       "district": "Belgaum",
-      "lat": 15.8572666,
-      "lng": 74.5069343,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 16.4020402,
+      "lng": 74.3842372,
+      "geoConfidence": "TOWN",
+      "source": "OpenStreetMap node/245635917 · Nippani"
     },
     {
       "market": "Ramdurga APMC",
       "district": "Belgaum",
-      "lat": 15.8572666,
-      "lng": 74.5069343,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 15.94579,
+      "lng": 75.29785,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1258704 · Ramdurg"
     },
     {
       "market": "Sankeshwar APMC",
       "district": "Belgaum",
-      "lat": 15.8572666,
-      "lng": 74.5069343,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 16.25649,
+      "lng": 74.48195,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1257369 · Sankeshwar"
     },
     {
       "market": "Soundati APMC",
       "district": "Belgaum",
-      "lat": 15.8572666,
-      "lng": 74.5069343,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 15.76615,
+      "lng": 75.11778,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1256983 · Saundatti"
     },
     {
       "market": "Ballari APMC",
       "district": "Bellary",
-      "lat": 15.1430224,
-      "lng": 76.9173277,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 15.14205,
+      "lng": 76.92398,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1276509 · Ballari"
     },
     {
       "market": "Bellary APMC",
       "district": "Bellary",
-      "lat": 15.1430224,
-      "lng": 76.9173277,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 15.14205,
+      "lng": 76.92398,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1276509 · Ballari"
     },
     {
       "market": "H.B. Halli APMC",
       "district": "Bellary",
-      "lat": 15.1430224,
-      "lng": 76.9173277,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 15.04344,
+      "lng": 76.19888,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 8441668 · Hagaribommanahalli"
     },
     {
       "market": "Hoovinahadagali APMC",
       "district": "Bellary",
-      "lat": 15.1430224,
-      "lng": 76.9173277,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 15.02048,
+      "lng": 75.93185,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1269849 · Hadagalli"
     },
     {
       "market": "Hospet APMC",
       "district": "Bellary",
-      "lat": 15.1430224,
-      "lng": 76.9173277,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 15.26954,
+      "lng": 76.3871,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1269935 · Hosapete"
     },
     {
       "market": "Kampli APMC",
       "district": "Bellary",
-      "lat": 15.1430224,
-      "lng": 76.9173277,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 15.40626,
+      "lng": 76.60013,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1268214 · Kampli"
     },
     {
       "market": "Kottur APMC",
       "district": "Bellary",
-      "lat": 15.1430224,
-      "lng": 76.9173277,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 14.82442,
+      "lng": 76.22005,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1265905 · Kotturu"
     },
     {
       "market": "SIRGUPPA APMC",
       "district": "Bellary",
-      "lat": 15.1430224,
-      "lng": 76.9173277,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 15.63,
+      "lng": 76.89217,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1256029 · Siruguppa"
     },
     {
       "market": "Bengaluru APMC",
       "district": "Bengaluru",
-      "lat": 12.9767936,
-      "lng": 77.590082,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 12.97194,
+      "lng": 77.59369,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1277333 · Bengaluru"
     },
     {
       "market": "Binny Mill (F&V), Bengaluru APMC",
       "district": "Bengaluru",
-      "lat": 12.9767936,
-      "lng": 77.590082,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 12.97194,
+      "lng": 77.59369,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1277333 · Bengaluru"
     },
     {
       "market": "Binny Mill (FF&V) Bengaluru APMC",
       "district": "Bengaluru",
-      "lat": 12.9767936,
-      "lng": 77.590082,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 12.97194,
+      "lng": 77.59369,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1277333 · Bengaluru"
     },
     {
       "market": "Doddaballapur APMC",
       "district": "Bengaluru Rural",
-      "lat": 13.1826245,
-      "lng": 77.3395681,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 13.29452,
+      "lng": 77.53777,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1272473 · Doddaballapura"
     },
     {
       "market": "Hoskote APMC",
       "district": "Bengaluru Rural",
-      "lat": 13.1826245,
-      "lng": 77.3395681,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 13.0707,
+      "lng": 77.79814,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1269936 · Hoskote"
     },
     {
       "market": "Channapatna APMC",
       "district": "Bengaluru South",
-      "lat": 12.720006,
-      "lng": 77.3184199,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 12.6583859,
+      "lng": 77.2120068,
+      "geoConfidence": "MARKET",
+      "source": "OpenStreetMap way/1046569112 · APMC Market"
     },
     {
       "market": "Kanakapura APMC",
       "district": "Bengaluru South",
-      "lat": 12.720006,
-      "lng": 77.3184199,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 12.54654,
+      "lng": 77.42005,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1268189 · Kanakapura"
     },
     {
       "market": "Ramanagara APMC",
       "district": "Bengaluru South",
-      "lat": 12.720006,
-      "lng": 77.3184199,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 12.7152604,
+      "lng": 77.273351,
+      "geoConfidence": "MARKET",
+      "source": "OpenStreetMap way/1046569106 · APMC Market"
     },
     {
       "market": "Bengaluru APMC",
       "district": "Bengaluru Urban",
-      "lat": 12.9461554,
-      "lng": 77.5503844,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 12.97194,
+      "lng": 77.59369,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1277333 · Bengaluru"
     },
     {
       "market": "Binny Mill (F&V), Bengaluru Apmc",
       "district": "Bengaluru Urban",
-      "lat": 12.9461554,
-      "lng": 77.5503844,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 12.97194,
+      "lng": 77.59369,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1277333 · Bengaluru"
     },
     {
       "market": "Aurad APMC",
       "district": "Bidar",
-      "lat": 18.0207297,
-      "lng": 77.2487204,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 18.25397,
+      "lng": 77.41761,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1278156 · Aurad"
     },
     {
       "market": "Basava Kalayana APMC",
       "district": "Bidar",
-      "lat": 18.0207297,
-      "lng": 77.2487204,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 17.87445,
+      "lng": 76.94972,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1276783 · Basavakalyan"
     },
     {
       "market": "Bhalki APMC",
       "district": "Bidar",
-      "lat": 18.0207297,
-      "lng": 77.2487204,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 18.04348,
+      "lng": 77.206,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1276219 · Bhalki"
     },
     {
       "market": "Bidar APMC",
       "district": "Bidar",
-      "lat": 18.0207297,
-      "lng": 77.2487204,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 17.90802,
+      "lng": 77.51524,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1275738 · Bidar"
     },
     {
       "market": "Humanabad APMC",
       "district": "Bidar",
-      "lat": 18.0207297,
-      "lng": 77.2487204,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 17.77074,
+      "lng": 77.12519,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1269979 · Homnabad"
     },
     {
       "market": "Bijapur APMC",
       "district": "Bijapur",
-      "lat": 16.8269911,
-      "lng": 75.7175387,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 16.82442,
+      "lng": 75.71537,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1275701 · Vijayapura"
     },
     {
       "market": "Sindagi APMC",
       "district": "Bijapur",
-      "lat": 16.8269911,
-      "lng": 75.7175387,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 16.91883,
+      "lng": 76.23368,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1256214 · Sindgi"
     },
     {
       "market": "Sindagi(Indi) APMC",
       "district": "Bijapur",
-      "lat": 16.8269911,
-      "lng": 75.7175387,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 17.17735,
+      "lng": 75.9526,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1269751 · Indi"
     },
     {
       "market": "Talikot APMC",
       "district": "Bijapur",
-      "lat": 16.8269911,
-      "lng": 75.7175387,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 16.47311,
+      "lng": 76.31085,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1255122 · Talikota"
     },
     {
       "market": "Chamarajanagar APMC",
       "district": "Chamarajanagar",
-      "lat": 11.9544201,
-      "lng": 77.1069086,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 11.92312,
+      "lng": 76.93949,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1274821 · Chamrajnagar"
     },
     {
       "market": "Gundlupet APMC",
       "district": "Chamarajanagar",
       "lat": 11.8294975,
       "lng": 76.6771708,
-      "geoConfidence": "EXACT",
-      "source": "Nominatim market query"
+      "geoConfidence": "MARKET",
+      "source": "OpenStreetMap via Nominatim · market feature"
     },
     {
       "market": "Hanuru APMC",
       "district": "Chamarajanagar",
-      "lat": 11.9544201,
-      "lng": 77.1069086,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 12.0874,
+      "lng": 77.30208,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1270402 · Hanur"
     },
     {
       "market": "Kollegal APMC",
       "district": "Chamarajanagar",
-      "lat": 11.9544201,
-      "lng": 77.1069086,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 12.15449,
+      "lng": 77.11051,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1266267 · Kollegal"
     },
     {
       "market": "Chamaraj Nagar APMC",
       "district": "Chamrajnagar",
-      "lat": 11.9269937,
-      "lng": 76.9424311,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 11.92312,
+      "lng": 76.93949,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1274821 · Chamrajnagar"
     },
     {
       "market": "Gundlupet APMC",
       "district": "Chamrajnagar",
-      "lat": 11.9269937,
-      "lng": 76.9424311,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 11.8294975,
+      "lng": 76.6771708,
+      "geoConfidence": "MARKET",
+      "source": "OpenStreetMap via Nominatim · market feature"
     },
     {
       "market": "Kollegal APMC",
       "district": "Chamrajnagar",
-      "lat": 11.9269937,
-      "lng": 76.9424311,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 12.15449,
+      "lng": 77.11051,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1266267 · Kollegal"
     },
     {
       "market": "Bagepalli APMC",
       "district": "Chikkaballapur",
-      "lat": 13.0993764,
-      "lng": 77.388729,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 13.78338,
+      "lng": 77.79667,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1277909 · Bagepalli"
     },
     {
       "market": "Chickkaballapura APMC",
       "district": "Chikkaballapur",
-      "lat": 13.0993764,
-      "lng": 77.388729,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 13.43512,
+      "lng": 77.72787,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1274243 · Chik Ballapur"
     },
     {
       "market": "Chintamani APMC",
       "district": "Chikkaballapur",
-      "lat": 13.0993764,
-      "lng": 77.388729,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 13.40051,
+      "lng": 78.05172,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1274129 · Chintamani"
     },
     {
       "market": "Gauribidanur APMC",
       "district": "Chikkaballapur",
-      "lat": 13.0993764,
-      "lng": 77.388729,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 13.61072,
+      "lng": 77.51738,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1271459 · Gauribidanur"
     },
     {
       "market": "Bagepalli APMC",
       "district": "Chikkaballapura",
-      "lat": 13.5897941,
-      "lng": 77.778793,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 13.78338,
+      "lng": 77.79667,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1277909 · Bagepalli"
     },
     {
       "market": "Chickkaballapura APMC",
       "district": "Chikkaballapura",
-      "lat": 13.5897941,
-      "lng": 77.778793,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 13.43512,
+      "lng": 77.72787,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1274243 · Chik Ballapur"
     },
     {
       "market": "Chintamani APMC",
       "district": "Chikkaballapura",
-      "lat": 13.5897941,
-      "lng": 77.778793,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 13.40051,
+      "lng": 78.05172,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1274129 · Chintamani"
     },
     {
       "market": "Gauribidanur APMC",
       "district": "Chikkaballapura",
-      "lat": 13.5897941,
-      "lng": 77.778793,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 13.61072,
+      "lng": 77.51738,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1271459 · Gauribidanur"
     },
     {
       "market": "Chikkamagaluru APMC",
       "district": "Chikkamagaluru",
-      "lat": 13.4058699,
-      "lng": 75.638758,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 13.32231,
+      "lng": 75.774,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1274220 · Chikmagalur"
     },
     {
       "market": "Kadur APMC",
       "district": "Chikkamagaluru",
-      "lat": 13.4058699,
-      "lng": 75.638758,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 13.55285,
+      "lng": 76.01164,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1268662 · Kadur"
     },
     {
       "market": "Koppa APMC",
       "district": "Chikkamagaluru",
-      "lat": 13.4058699,
-      "lng": 75.638758,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 13.53044,
+      "lng": 75.36329,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1266155 · Koppa"
     },
     {
       "market": "Mudigere APMC",
       "district": "Chikkamagaluru",
-      "lat": 13.4058699,
-      "lng": 75.638758,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 13.13353,
+      "lng": 75.6416,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1262658 · Mudgere"
     },
     {
       "market": "Tarikere APMC",
       "district": "Chikkamagaluru",
-      "lat": 13.4058699,
-      "lng": 75.638758,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 13.70954,
+      "lng": 75.81382,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1254880 · Tarikere"
     },
     {
       "market": "Chikkamagalore APMC",
       "district": "Chikmagalur",
-      "lat": 13.318014,
-      "lng": 75.7738743,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 13.32231,
+      "lng": 75.774,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1274220 · Chikmagalur"
     },
     {
       "market": "Kadur APMC",
       "district": "Chikmagalur",
-      "lat": 13.318014,
-      "lng": 75.7738743,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 13.55285,
+      "lng": 76.01164,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1268662 · Kadur"
     },
     {
       "market": "Koppa APMC",
       "district": "Chikmagalur",
-      "lat": 13.318014,
-      "lng": 75.7738743,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 13.53044,
+      "lng": 75.36329,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1266155 · Koppa"
     },
     {
       "market": "Moodigere APMC",
       "district": "Chikmagalur",
-      "lat": 13.318014,
-      "lng": 75.7738743,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 13.13353,
+      "lng": 75.6416,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1262658 · Mudgere"
     },
     {
       "market": "Tarikere APMC",
       "district": "Chikmagalur",
-      "lat": 13.318014,
-      "lng": 75.7738743,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 13.70954,
+      "lng": 75.81382,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1254880 · Tarikere"
     },
     {
       "market": "Challakere APMC",
       "district": "Chitradurga",
-      "lat": 14.3049174,
-      "lng": 76.5296667,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 14.318,
+      "lng": 76.65165,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1274862 · Challakere"
     },
     {
       "market": "Chitradurga APMC",
       "district": "Chitradurga",
-      "lat": 14.3049174,
-      "lng": 76.5296667,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 14.22262,
+      "lng": 76.40038,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1274056 · Chitradurga"
     },
     {
       "market": "Hiriyur APMC",
       "district": "Chitradurga",
-      "lat": 14.3049174,
-      "lng": 76.5296667,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 13.94455,
+      "lng": 76.61723,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1270032 · Hiriyur"
     },
     {
       "market": "Holalkere APMC",
       "district": "Chitradurga",
-      "lat": 14.3049174,
-      "lng": 76.5296667,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 14.04295,
+      "lng": 76.18496,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1269990 · Holalkere"
     },
     {
       "market": "Hosadurga APMC",
       "district": "Chitradurga",
-      "lat": 14.3049174,
-      "lng": 76.5296667,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 13.79631,
+      "lng": 76.28408,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1269943 · Hosadurga"
     },
     {
       "market": "Rampura APMC",
       "district": "Chitradurga",
-      "lat": 14.3049174,
-      "lng": 76.5296667,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 14.88102,
+      "lng": 76.78141,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1258594 · Rampura"
     },
     {
       "market": "Bantwala APMC",
       "district": "Dakshina Kannada",
-      "lat": 12.8226434,
-      "lng": 75.2265036,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 12.8905,
+      "lng": 75.03489,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1277201 · Bantval"
     },
     {
       "market": "Belthangdi APMC",
       "district": "Dakshina Kannada",
-      "lat": 12.8226434,
-      "lng": 75.2265036,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 12.98799,
+      "lng": 75.28241,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 12720101 · Belthangady"
     },
     {
       "market": "Mangaluru APMC",
       "district": "Dakshina Kannada",
-      "lat": 12.8226434,
-      "lng": 75.2265036,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 12.91723,
+      "lng": 74.85603,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1263780 · Mangaluru"
     },
     {
       "market": "Puttur APMC",
       "district": "Dakshina Kannada",
-      "lat": 12.8226434,
-      "lng": 75.2265036,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 12.75975,
+      "lng": 75.20169,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1259124 · Puttur"
     },
     {
       "market": "Sulya APMC",
       "district": "Dakshina Kannada",
-      "lat": 12.8226434,
-      "lng": 75.2265036,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 12.561,
+      "lng": 75.38741,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1255482 · Sullya"
     },
     {
       "market": "Channagiri APMC",
       "district": "Davanagere",
-      "lat": 14.2558835,
-      "lng": 75.8303421,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 14.02399,
+      "lng": 75.92577,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1274642 · Channagiri"
     },
     {
       "market": "Davangere APMC",
       "district": "Davanagere",
       "lat": 14.4618879,
       "lng": 75.9314156,
-      "geoConfidence": "EXACT",
-      "source": "Nominatim market query"
+      "geoConfidence": "MARKET",
+      "source": "OpenStreetMap via Nominatim · market feature"
     },
     {
       "market": "Harappana Halli Apmc",
       "district": "Davanagere",
-      "lat": 14.2558835,
-      "lng": 75.8303421,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 14.78766,
+      "lng": 75.98863,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1270287 · Harpanahalli"
     },
     {
       "market": "Harihara APMC",
       "district": "Davanagere",
-      "lat": 14.2558835,
-      "lng": 75.8303421,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 14.51288,
+      "lng": 75.80716,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1270349 · Harihar"
     },
     {
       "market": "Honnali APMC",
       "district": "Davanagere",
-      "lat": 14.2558835,
-      "lng": 75.8303421,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 14.23976,
+      "lng": 75.64507,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1269970 · Honnali"
     },
     {
       "market": "Jagalur APMC",
       "district": "Davanagere",
-      "lat": 14.2558835,
-      "lng": 75.8303421,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 14.51957,
+      "lng": 76.33915,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1269602 · Jagalur"
     },
     {
       "market": "Channagiri APMC",
       "district": "Davangere",
-      "lat": 14.4661266,
-      "lng": 75.9206361,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 14.02399,
+      "lng": 75.92577,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1274642 · Channagiri"
     },
     {
       "market": "Davangere APMC",
       "district": "Davangere",
       "lat": 14.4618879,
       "lng": 75.9314156,
-      "geoConfidence": "EXACT",
-      "source": "Nominatim market query"
+      "geoConfidence": "MARKET",
+      "source": "OpenStreetMap via Nominatim · market feature"
     },
     {
       "market": "Harappana Halli APMC",
       "district": "Davangere",
-      "lat": 14.4661266,
-      "lng": 75.9206361,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 14.78766,
+      "lng": 75.98863,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1270287 · Harpanahalli"
     },
     {
       "market": "HarappanaHalli APMC",
       "district": "Davangere",
-      "lat": 14.4661266,
-      "lng": 75.9206361,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 14.78766,
+      "lng": 75.98863,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1270287 · Harpanahalli"
     },
     {
       "market": "Harihara APMC",
       "district": "Davangere",
-      "lat": 14.4661266,
-      "lng": 75.9206361,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 14.51288,
+      "lng": 75.80716,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1270349 · Harihar"
     },
     {
       "market": "Honnali APMC",
       "district": "Davangere",
-      "lat": 14.4661266,
-      "lng": 75.9206361,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 14.23976,
+      "lng": 75.64507,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1269970 · Honnali"
     },
     {
       "market": "Jagalur APMC",
       "district": "Davangere",
-      "lat": 14.4661266,
-      "lng": 75.9206361,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 14.51957,
+      "lng": 76.33915,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1269602 · Jagalur"
     },
     {
       "market": "Annigeri APMC",
       "district": "Dharwad",
-      "lat": 15.3707296,
-      "lng": 75.1332867,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 15.42513,
+      "lng": 75.4335,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1278540 · Annigeri"
     },
     {
       "market": "APMC Hubballi",
       "district": "Dharwad",
-      "lat": 15.3936714,
-      "lng": 75.0921536,
-      "geoConfidence": "EXACT",
-      "source": "Nominatim market query"
+      "lat": 15.3979,
+      "lng": 75.09792,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1278908 · Amargol"
     },
     {
       "market": "APMC Kundagol",
       "district": "Dharwad",
-      "lat": 15.3707296,
-      "lng": 75.1332867,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 15.25612,
+      "lng": 75.24735,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1265607 · Kundgol"
     },
     {
       "market": "Dharwar APMC",
       "district": "Dharwad",
-      "lat": 15.3707296,
-      "lng": 75.1332867,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 15.46005,
+      "lng": 75.00778,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1272818 · Dharwad"
     },
     {
       "market": "Hubli (Amaragol) APMC",
       "district": "Dharwad",
-      "lat": 15.3707296,
-      "lng": 75.1332867,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 15.3979,
+      "lng": 75.09792,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1278908 · Amargol"
     },
     {
       "market": "Kalagategi APMC",
       "district": "Dharwad",
-      "lat": 15.3707296,
-      "lng": 75.1332867,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 15.18315,
+      "lng": 74.97099,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1268434 · Kalghatgi"
     },
     {
       "market": "Kalaghatagi APMC",
       "district": "Dharwad",
-      "lat": 15.3707296,
-      "lng": 75.1332867,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 15.18315,
+      "lng": 74.97099,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1268434 · Kalghatgi"
     },
     {
       "market": "Gadag APMC",
       "district": "Gadag",
-      "lat": 15.416692,
-      "lng": 75.6815801,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 15.4231409,
+      "lng": 75.6441558,
+      "geoConfidence": "MARKET",
+      "source": "OpenStreetMap way/133728528 · APMC Yard"
     },
     {
       "market": "Laxmeshwar APMC",
       "district": "Gadag",
-      "lat": 15.416692,
-      "lng": 75.6815801,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 15.12689,
+      "lng": 75.46935,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1265201 · Lakshmeshwar"
     },
     {
       "market": "Mundaragi APMC",
       "district": "Gadag",
-      "lat": 15.416692,
-      "lng": 75.6815801,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 15.20677,
+      "lng": 75.8839,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1262516 · Mundargi"
     },
     {
       "market": "Nargunda APMC",
       "district": "Gadag",
-      "lat": 15.416692,
-      "lng": 75.6815801,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 15.72299,
+      "lng": 75.38666,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1261800 · Nargund"
     },
     {
       "market": "Rona APMC",
       "district": "Gadag",
-      "lat": 15.416692,
-      "lng": 75.6815801,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 15.69935,
+      "lng": 75.73408,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1258061 · Ron"
     },
     {
       "market": "Arakalgud APMC",
       "district": "Hassan",
-      "lat": 13.0301852,
-      "lng": 76.1744968,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 12.76171,
+      "lng": 76.06035,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1278393 · Arkalgud"
     },
     {
       "market": "Arasikere APMC",
       "district": "Hassan",
-      "lat": 13.0301852,
-      "lng": 76.1744968,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 13.31446,
+      "lng": 76.25704,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1278354 · Arsikere"
     },
     {
       "market": "Belur APMC",
       "district": "Hassan",
-      "lat": 13.0301852,
-      "lng": 76.1744968,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 13.16558,
+      "lng": 75.86519,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1276486 · Belur"
     },
     {
       "market": "Channarayapatna APMC",
       "district": "Hassan",
-      "lat": 13.0301852,
-      "lng": 76.1744968,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 12.90642,
+      "lng": 76.38775,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1274640 · Channarayapatna"
     },
     {
       "market": "Hassan APMC",
       "district": "Hassan",
-      "lat": 13.0301852,
-      "lng": 76.1744968,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 13.00715,
+      "lng": 76.0962,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1270239 · Hassan"
     },
     {
       "market": "Holenarsipura APMC",
       "district": "Hassan",
-      "lat": 13.0301852,
-      "lng": 76.1744968,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 12.78635,
+      "lng": 76.24331,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1269985 · Holenarasipura"
     },
     {
       "market": "Sakaleshpura APMC",
       "district": "Hassan",
-      "lat": 13.0301852,
-      "lng": 76.1744968,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 12.94119,
+      "lng": 75.78467,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1257698 · Sakleshpur"
     },
     {
       "market": "Byadagi APMC",
       "district": "Haveri",
-      "lat": 14.7180268,
-      "lng": 75.3656423,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 14.67325,
+      "lng": 75.4868,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1275016 · Byadgi"
     },
     {
       "market": "Hanagal APMC",
       "district": "Haveri",
-      "lat": 14.7180268,
-      "lng": 75.3656423,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 14.76465,
+      "lng": 75.1246,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1270435 · Hangal"
     },
     {
       "market": "Haveri APMC",
       "district": "Haveri",
-      "lat": 14.7180268,
-      "lng": 75.3656423,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 14.79354,
+      "lng": 75.40448,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1270171 · Haveri"
     },
     {
       "market": "Hirekerur APMC",
       "district": "Haveri",
-      "lat": 14.7180268,
-      "lng": 75.3656423,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 14.45506,
+      "lng": 75.3952,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1270036 · Hirekerur"
     },
     {
       "market": "Ranebennur APMC",
       "district": "Haveri",
-      "lat": 14.7180268,
-      "lng": 75.3656423,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 14.62239,
+      "lng": 75.62951,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1258474 · Ranebennur"
     },
     {
       "market": "Savanur APMC",
       "district": "Haveri",
-      "lat": 14.7180268,
-      "lng": 75.3656423,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 14.97335,
+      "lng": 75.33724,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1256967 · Savanur"
     },
     {
       "market": "Shiggauv APMC",
       "district": "Haveri",
-      "lat": 14.7180268,
-      "lng": 75.3656423,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 14.99053,
+      "lng": 75.22499,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1256539 · Shiggaon"
     },
     {
       "market": "Shiggoan APMC",
       "district": "Haveri",
-      "lat": 14.7180268,
-      "lng": 75.3656423,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 14.99053,
+      "lng": 75.22499,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1256539 · Shiggaon"
     },
     {
       "market": "Afzalpur Apmc",
       "district": "Kalaburagi",
-      "lat": 17.2408957,
-      "lng": 76.7697439,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 17.19986,
+      "lng": 76.36018,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1279306 · Afzalpur"
     },
     {
       "market": "Afzalpur APMC",
       "district": "Kalaburagi",
-      "lat": 17.2408957,
-      "lng": 76.7697439,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 17.19986,
+      "lng": 76.36018,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1279306 · Afzalpur"
     },
     {
       "market": "Alanda APMC",
       "district": "Kalaburagi",
-      "lat": 17.2408957,
-      "lng": 76.7697439,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 17.56425,
+      "lng": 76.56854,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1279068 · Aland"
     },
     {
       "market": "Chincholi APMC",
       "district": "Kalaburagi",
-      "lat": 17.2408957,
-      "lng": 76.7697439,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 17.46508,
+      "lng": 77.41874,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1274169 · Chincholi"
     },
     {
       "market": "Chittapur APMC",
       "district": "Kalaburagi",
-      "lat": 17.2408957,
-      "lng": 76.7697439,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 17.12357,
+      "lng": 77.0824,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1274077 · Chitapur"
     },
     {
       "market": "Jevargi APMC",
       "district": "Kalaburagi",
-      "lat": 17.2408957,
-      "lng": 76.7697439,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 17.01394,
+      "lng": 76.77317,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1269057 · Jevargi"
     },
     {
       "market": "Kalaburagi APMC",
       "district": "Kalaburagi",
-      "lat": 17.3504765,
-      "lng": 76.8392849,
-      "geoConfidence": "EXACT",
-      "source": "Nominatim market query"
+      "lat": 17.33583,
+      "lng": 76.83757,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1270752 · Kalaburagi"
     },
     {
       "market": "sedam",
       "district": "Kalaburagi",
-      "lat": 17.1812073,
-      "lng": 77.2856943,
-      "geoConfidence": "EXACT",
-      "source": "Nominatim market query"
+      "lat": 17.17859,
+      "lng": 77.28998,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1256814 · Sedam"
     },
     {
       "market": "Alanda APMC",
       "district": "Kalburgi",
-      "lat": 17.3310003,
-      "lng": 76.8334228,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 17.56425,
+      "lng": 76.56854,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1279068 · Aland"
     },
     {
       "market": "Chincholi APMC",
       "district": "Kalburgi",
-      "lat": 17.3310003,
-      "lng": 76.8334228,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 17.46508,
+      "lng": 77.41874,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1274169 · Chincholi"
     },
     {
       "market": "Chittapur APMC",
       "district": "Kalburgi",
-      "lat": 17.3310003,
-      "lng": 76.8334228,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 17.12357,
+      "lng": 77.0824,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1274077 · Chitapur"
     },
     {
       "market": "Kalburgi  (Jevargi) APMC",
       "district": "Kalburgi",
-      "lat": 17.3310003,
-      "lng": 76.8334228,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 17.01394,
+      "lng": 76.77317,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1269057 · Jevargi"
     },
     {
       "market": "Kalburgi (Afzalpur) APMC",
       "district": "Kalburgi",
-      "lat": 17.3310003,
-      "lng": 76.8334228,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 17.19986,
+      "lng": 76.36018,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1279306 · Afzalpur"
     },
     {
       "market": "Kalburgi APMC",
       "district": "Kalburgi",
-      "lat": 17.3310003,
-      "lng": 76.8334228,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 17.33583,
+      "lng": 76.83757,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1270752 · Kalaburagi"
     },
     {
       "market": "sedam",
       "district": "Kalburgi",
-      "lat": 17.3229011,
-      "lng": 76.8700392,
-      "geoConfidence": "EXACT",
-      "source": "Nominatim market query"
+      "lat": 17.17859,
+      "lng": 77.28998,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1256814 · Sedam"
     },
     {
       "market": "APMC Somavarpet Head Quarter Kushalnagar",
       "district": "Kodagu",
-      "lat": 12.3827332,
-      "lng": 75.6640715,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 12.45795,
+      "lng": 75.95904,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1265451 · Kushalnagar"
     },
     {
       "market": "Gonikappal APMC",
       "district": "Kodagu",
-      "lat": 12.3827332,
-      "lng": 75.6640715,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 12.18302,
+      "lng": 75.92943,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 10974014 · Gonikoppal"
     },
     {
       "market": "Madikeri APMC",
       "district": "Kodagu",
-      "lat": 12.3827332,
-      "lng": 75.6640715,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 12.42602,
+      "lng": 75.7382,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1264540 · Madikeri"
     },
     {
       "market": "Somvarpet APMC",
       "district": "Kodagu",
-      "lat": 12.3827332,
-      "lng": 75.6640715,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 12.59698,
+      "lng": 75.84957,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1255811 · Somvarpet"
     },
     {
       "market": "Bangarpet APMC",
       "district": "Kolar",
-      "lat": 13.1805066,
-      "lng": 78.2669329,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 12.99116,
+      "lng": 78.17804,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1277320 · Bangarapet"
     },
     {
       "market": "Bhagepalli APMC",
       "district": "Kolar",
-      "lat": 13.1805066,
-      "lng": 78.2669329,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 13.78338,
+      "lng": 77.79667,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1277909 · Bagepalli"
     },
     {
       "market": "Chickkaballapura APMC",
       "district": "Kolar",
-      "lat": 13.1805066,
-      "lng": 78.2669329,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 13.43512,
+      "lng": 77.72787,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1274243 · Chik Ballapur"
     },
     {
       "market": "Chintamani APMC",
       "district": "Kolar",
-      "lat": 13.1805066,
-      "lng": 78.2669329,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 13.40051,
+      "lng": 78.05172,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1274129 · Chintamani"
     },
     {
       "market": "Gowribidanoor APMC",
       "district": "Kolar",
-      "lat": 13.1805066,
-      "lng": 78.2669329,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 13.61072,
+      "lng": 77.51738,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1271459 · Gauribidanur"
     },
     {
       "market": "Kolar APMC",
       "district": "Kolar",
-      "lat": 13.1805066,
-      "lng": 78.2669329,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 13.13768,
+      "lng": 78.12999,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1266305 · Kolar"
     },
     {
       "market": "Malur APMC",
       "district": "Kolar",
-      "lat": 13.1805066,
-      "lng": 78.2669329,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 13.00322,
+      "lng": 77.93798,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1264010 · Malur"
     },
     {
       "market": "Mulabagilu APMC",
       "district": "Kolar",
-      "lat": 13.1805066,
-      "lng": 78.2669329,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 13.16352,
+      "lng": 78.39346,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1262562 · Mulbagal"
     },
     {
       "market": "Mulbagal APMC",
       "district": "Kolar",
-      "lat": 13.1805066,
-      "lng": 78.2669329,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 13.16352,
+      "lng": 78.39346,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1262562 · Mulbagal"
     },
     {
       "market": "Srinivasapur APMC",
       "district": "Kolar",
-      "lat": 13.1805066,
-      "lng": 78.2669329,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 13.33914,
+      "lng": 78.21175,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1255631 · Srinivaspur"
     },
     {
       "market": "Gangavathi APMC",
       "district": "Koppal",
-      "lat": 15.5748238,
-      "lng": 76.3118494,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 15.4313,
+      "lng": 76.52933,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1271662 · Gangavati"
     },
     {
       "market": "Gangavathi(Karatagi) APMC",
       "district": "Koppal",
-      "lat": 15.5748238,
-      "lng": 76.3118494,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 15.60731,
+      "lng": 76.65952,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1266125 · Koratgi"
     },
     {
       "market": "Kanakagiri APMC",
       "district": "Koppal",
-      "lat": 15.5748238,
-      "lng": 76.3118494,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 15.57006,
+      "lng": 76.41764,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1268187 · Kanakgiri"
     },
     {
       "market": "Karatagi APMC",
       "district": "Koppal",
-      "lat": 15.5748238,
-      "lng": 76.3118494,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 15.60731,
+      "lng": 76.65952,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1266125 · Koratgi"
     },
     {
       "market": "Koppal APMC",
       "district": "Koppal",
-      "lat": 15.5748238,
-      "lng": 76.3118494,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 15.34522,
+      "lng": 76.15478,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1266154 · Koppal"
     },
     {
       "market": "Kustagi APMC",
       "district": "Koppal",
-      "lat": 15.5748238,
-      "lng": 76.3118494,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 15.75623,
+      "lng": 76.19112,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1265446 · Kushtagi"
     },
     {
       "market": "Yalburga APMC",
       "district": "Koppal",
-      "lat": 15.5748238,
-      "lng": 76.3118494,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 15.61545,
+      "lng": 76.01184,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1252753 · Yelbarga"
     },
     {
       "market": "Gonikappal APMC",
       "district": "Madikeri(Kodagu)",
-      "lat": 12.4267594,
-      "lng": 75.7306184,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 12.18302,
+      "lng": 75.92943,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 10974014 · Gonikoppal"
     },
     {
       "market": "Somvarpet APMC",
       "district": "Madikeri(Kodagu)",
-      "lat": 12.4267594,
-      "lng": 75.7306184,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 12.59698,
+      "lng": 75.84957,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1255811 · Somvarpet"
     },
     {
       "market": "K.R. Pet APMC",
       "district": "Mandya",
-      "lat": 12.6368939,
-      "lng": 76.7275477,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 12.66621,
+      "lng": 76.4877,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1265852 · Krishnarajpet"
     },
     {
       "market": "Maddur APMC",
       "district": "Mandya",
-      "lat": 12.6368939,
-      "lng": 76.7275477,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 12.58283,
+      "lng": 77.04294,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1264592 · Maddur"
     },
     {
       "market": "Malavalli APMC",
       "district": "Mandya",
-      "lat": 12.6368939,
-      "lng": 76.7275477,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 12.38556,
+      "lng": 77.06045,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1264136 · Malavalli"
     },
     {
       "market": "Mandya APMC",
       "district": "Mandya",
-      "lat": 12.6368939,
-      "lng": 76.7275477,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 12.5223,
+      "lng": 76.89746,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1263814 · Mandya"
     },
     {
       "market": "Nagamangala APMC",
       "district": "Mandya",
-      "lat": 12.6368939,
-      "lng": 76.7275477,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 12.81939,
+      "lng": 76.75456,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1262266 · Nagamangala"
     },
     {
       "market": "Pandavapura APMC",
       "district": "Mandya",
-      "lat": 12.6368939,
-      "lng": 76.7275477,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 12.50094,
+      "lng": 76.67416,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1260553 · French Rocks"
     },
     {
       "market": "Srirangapattana APMC",
       "district": "Mandya",
-      "lat": 12.6368939,
-      "lng": 76.7275477,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 12.42264,
+      "lng": 76.68439,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1256421 · Shrirangapattana"
     },
     {
       "market": "Hunsur APMC",
       "district": "Mysore",
-      "lat": 12.3051828,
-      "lng": 76.6553609,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 12.30359,
+      "lng": 76.29275,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1269873 · Hunsur"
     },
     {
       "market": "K.R.Nagar APMC",
       "district": "Mysore",
-      "lat": 12.3051828,
-      "lng": 76.6553609,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 12.438561,
+      "lng": 76.3836699,
+      "geoConfidence": "TOWN",
+      "source": "OpenStreetMap node/245606844 · Krishnarajanagara"
     },
     {
       "market": "Mysore (Bandipalya) APMC",
       "district": "Mysore",
-      "lat": 12.3051828,
-      "lng": 76.6553609,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 12.25736,
+      "lng": 76.66263,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 10896971 · Bandipalya"
     },
     {
       "market": "Nanjangud APMC",
       "district": "Mysore",
-      "lat": 12.3051828,
-      "lng": 76.6553609,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 12.11764,
+      "lng": 76.68397,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1261910 · Nanjangud"
     },
     {
       "market": "Piriya Pattana APMC",
       "district": "Mysore",
-      "lat": 12.3051828,
-      "lng": 76.6553609,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 12.33497,
+      "lng": 76.10073,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1259535 · Piriyapatna"
     },
     {
       "market": "Santhesargur APMC",
       "district": "Mysore",
-      "lat": 12.3051828,
-      "lng": 76.6553609,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 11.99971,
+      "lng": 76.39611,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1257178 · Sargur"
     },
     {
       "market": "T. Narasipura APMC",
       "district": "Mysore",
-      "lat": 12.3051828,
-      "lng": 76.6553609,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 12.21207,
+      "lng": 76.9018,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1254374 · Tirumakudal Narsipur"
     },
     {
       "market": "Hunsur APMC",
       "district": "Mysuru",
-      "lat": 12.3041464,
-      "lng": 76.6529521,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 12.30359,
+      "lng": 76.29275,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1269873 · Hunsur"
     },
     {
       "market": "K.R.Nagar APMC",
       "district": "Mysuru",
-      "lat": 12.3041464,
-      "lng": 76.6529521,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 12.438561,
+      "lng": 76.3836699,
+      "geoConfidence": "TOWN",
+      "source": "OpenStreetMap node/245606844 · Krishnarajanagara"
     },
     {
       "market": "Mysuru APMC",
       "district": "Mysuru",
-      "lat": 12.3041464,
-      "lng": 76.6529521,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 12.29791,
+      "lng": 76.63925,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1262321 · Mysuru"
     },
     {
       "market": "Nanjangud APMC",
       "district": "Mysuru",
-      "lat": 12.3041464,
-      "lng": 76.6529521,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 12.11764,
+      "lng": 76.68397,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1261910 · Nanjangud"
     },
     {
       "market": "Periyapatna APMC",
       "district": "Mysuru",
-      "lat": 12.3041464,
-      "lng": 76.6529521,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 12.33497,
+      "lng": 76.10073,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1259535 · Piriyapatna"
     },
     {
       "market": "Santhesargur APMC",
       "district": "Mysuru",
-      "lat": 12.3041464,
-      "lng": 76.6529521,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 11.99971,
+      "lng": 76.39611,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1257178 · Sargur"
     },
     {
       "market": "T. Narasipura APMC",
       "district": "Mysuru",
-      "lat": 12.3041464,
-      "lng": 76.6529521,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 12.21207,
+      "lng": 76.9018,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1254374 · Tirumakudal Narsipur"
     },
     {
       "market": "Yarahalli APMC",
       "district": "Mysuru",
-      "lat": 12.3041464,
-      "lng": 76.6529521,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 12.07027,
+      "lng": 76.35662,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 10893548 · Yarahalli"
     },
     {
       "market": "Devadurga APMC",
       "district": "Raichur",
-      "lat": 16.0547194,
-      "lng": 76.9003647,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 16.42314,
+      "lng": 76.93577,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 7909857 · Devadurga"
     },
     {
       "market": "Lingasugur APMC",
       "district": "Raichur",
-      "lat": 16.0547194,
-      "lng": 76.9003647,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 16.15876,
+      "lng": 76.52174,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1264890 · Lingsugur"
     },
     {
       "market": "Manvi APMC",
       "district": "Raichur",
-      "lat": 16.0547194,
-      "lng": 76.9003647,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 15.99126,
+      "lng": 77.05034,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1263594 · Manvi"
     },
     {
       "market": "Maski APMC",
       "district": "Raichur",
-      "lat": 16.0547194,
-      "lng": 76.9003647,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 15.9581,
+      "lng": 76.65688,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1263415 · Maski"
     },
     {
       "market": "Raichur APMC",
       "district": "Raichur",
-      "lat": 16.0547194,
-      "lng": 76.9003647,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 16.20546,
+      "lng": 77.35567,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1259012 · Raichur"
     },
     {
       "market": "Sindhanur APMC",
       "district": "Raichur",
-      "lat": 16.0547194,
-      "lng": 76.9003647,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 15.7666494,
+      "lng": 76.7451032,
+      "geoConfidence": "MARKET",
+      "source": "OpenStreetMap way/253448059 · APMC"
     },
     {
       "market": "Bhadravathi APMC",
       "district": "Shimoga",
-      "lat": 14.0556503,
-      "lng": 75.2380553,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 13.84846,
+      "lng": 75.70502,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1276321 · Bhadravati"
     },
     {
       "market": "Sagar APMC",
       "district": "Shimoga",
-      "lat": 14.0556503,
-      "lng": 75.2380553,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 14.16498,
+      "lng": 75.02901,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1257851 · Sagar"
     },
     {
       "market": "Sagar(Hosanagara) APMC",
       "district": "Shimoga",
-      "lat": 14.0556503,
-      "lng": 75.2380553,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 13.91387,
+      "lng": 75.06503,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1269946 · Hosanagara"
     },
     {
       "market": "Shikaripura APMC",
       "district": "Shimoga",
-      "lat": 14.0556503,
-      "lng": 75.2380553,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 14.2698,
+      "lng": 75.35643,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1256537 · Shikaripura"
     },
     {
       "market": "Shimoga APMC",
       "district": "Shimoga",
-      "lat": 14.0556503,
-      "lng": 75.2380553,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 13.93157,
+      "lng": 75.56791,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1256515 · Shivamogga"
     },
     {
       "market": "Sorabha APMC",
       "district": "Shimoga",
-      "lat": 14.0556503,
-      "lng": 75.2380553,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 14.38144,
+      "lng": 75.09183,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1255713 · Sorab"
     },
     {
       "market": "APMC THIRTHAHALLI",
       "district": "Shivamogga",
-      "lat": 13.9326093,
-      "lng": 75.574978,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 13.68835,
+      "lng": 75.24548,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1254396 · Tirthahalli"
     },
     {
       "market": "Bhadravathi APMC",
       "district": "Shivamogga",
-      "lat": 13.9326093,
-      "lng": 75.574978,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 13.84846,
+      "lng": 75.70502,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1276321 · Bhadravati"
     },
     {
       "market": "Hosanagara APMC",
       "district": "Shivamogga",
-      "lat": 13.9326093,
-      "lng": 75.574978,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 13.91387,
+      "lng": 75.06503,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1269946 · Hosanagara"
     },
     {
       "market": "Sagar APMC",
       "district": "Shivamogga",
-      "lat": 13.9326093,
-      "lng": 75.574978,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 14.16498,
+      "lng": 75.02901,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1257851 · Sagar"
     },
     {
       "market": "Shikaripura APMC",
       "district": "Shivamogga",
-      "lat": 13.9326093,
-      "lng": 75.574978,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 14.2698,
+      "lng": 75.35643,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1256537 · Shikaripura"
     },
     {
       "market": "Shimoga APMC",
       "district": "Shivamogga",
-      "lat": 13.9326093,
-      "lng": 75.574978,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 13.93157,
+      "lng": 75.56791,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1256515 · Shivamogga"
     },
     {
       "market": "Shimoga(Theertahalli) Apmc",
       "district": "Shivamogga",
-      "lat": 13.9326093,
-      "lng": 75.574978,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 13.68835,
+      "lng": 75.24548,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1254396 · Tirthahalli"
     },
     {
       "market": "Shimoga(Theertahalli) APMC",
       "district": "Shivamogga",
-      "lat": 13.9326093,
-      "lng": 75.574978,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 13.68835,
+      "lng": 75.24548,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1254396 · Tirthahalli"
     },
     {
       "market": "Sorabha APMC",
       "district": "Shivamogga",
-      "lat": 13.9326093,
-      "lng": 75.574978,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 14.38144,
+      "lng": 75.09183,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1255713 · Sorab"
     },
     {
       "market": "Gubbi APMC",
       "district": "Tumakuru",
-      "lat": 13.4192512,
-      "lng": 76.8810004,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 13.31216,
+      "lng": 76.94102,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1270824 · Gubbi"
     },
     {
       "market": "Huliyar APMC",
       "district": "Tumakuru",
-      "lat": 13.4192512,
-      "lng": 76.8810004,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 13.5836,
+      "lng": 76.5423,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1269897 · Huliyar"
     },
     {
       "market": "Kunigal APMC",
       "district": "Tumakuru",
-      "lat": 13.4192512,
-      "lng": 76.8810004,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 13.02319,
+      "lng": 77.02518,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1265591 · Kunigal"
     },
     {
       "market": "Madhugiri APMC",
       "district": "Tumakuru",
-      "lat": 13.4192512,
-      "lng": 76.8810004,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 13.66035,
+      "lng": 77.21239,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1264553 · Madhugiri"
     },
     {
       "market": "Pavagada Apmc",
       "district": "Tumakuru",
-      "lat": 13.4192512,
-      "lng": 76.8810004,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 14.09953,
+      "lng": 77.28018,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1260014 · Pavugada"
     },
     {
       "market": "Sira APMC",
       "district": "Tumakuru",
-      "lat": 13.4192512,
-      "lng": 76.8810004,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 13.74155,
+      "lng": 76.9043,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1256104 · Sira"
     },
     {
       "market": "Tiptur APMC",
       "district": "Tumakuru",
-      "lat": 13.4192512,
-      "lng": 76.8810004,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 13.2563,
+      "lng": 76.47768,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1254420 · Tiptur"
     },
     {
       "market": "Tumakuru APMC",
       "district": "Tumakuru",
-      "lat": 13.4192512,
-      "lng": 76.8810004,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 13.34136,
+      "lng": 77.1022,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1254089 · Tumkur"
     },
     {
       "market": "Turvekere APMC",
       "district": "Tumakuru",
-      "lat": 13.4192512,
-      "lng": 76.8810004,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 13.16374,
+      "lng": 76.66641,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1254025 · Turuvekere"
     },
     {
       "market": "Gubbi APMC",
       "district": "Tumkur",
-      "lat": 13.3400771,
-      "lng": 77.1006208,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 13.31216,
+      "lng": 76.94102,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1270824 · Gubbi"
     },
     {
       "market": "Huliyar APMC",
       "district": "Tumkur",
-      "lat": 13.3400771,
-      "lng": 77.1006208,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 13.5836,
+      "lng": 76.5423,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1269897 · Huliyar"
     },
     {
       "market": "Kunigal APMC",
       "district": "Tumkur",
-      "lat": 13.3400771,
-      "lng": 77.1006208,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 13.02319,
+      "lng": 77.02518,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1265591 · Kunigal"
     },
     {
       "market": "Madhugiri APMC",
       "district": "Tumkur",
-      "lat": 13.3400771,
-      "lng": 77.1006208,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 13.66035,
+      "lng": 77.21239,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1264553 · Madhugiri"
     },
     {
       "market": "Sira APMC",
       "district": "Tumkur",
-      "lat": 13.3400771,
-      "lng": 77.1006208,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 13.74155,
+      "lng": 76.9043,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1256104 · Sira"
     },
     {
       "market": "Tiptur APMC",
       "district": "Tumkur",
-      "lat": 13.3400771,
-      "lng": 77.1006208,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 13.2563,
+      "lng": 76.47768,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1254420 · Tiptur"
     },
     {
       "market": "Tumkur APMC",
       "district": "Tumkur",
-      "lat": 13.3400771,
-      "lng": 77.1006208,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 13.34136,
+      "lng": 77.1022,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1254089 · Tumkur"
     },
     {
       "market": "Turvekere APMC",
       "district": "Tumkur",
-      "lat": 13.3400771,
-      "lng": 77.1006208,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 13.16374,
+      "lng": 76.66641,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1254025 · Turuvekere"
     },
     {
       "market": "Karkala APMC",
       "district": "Udupi",
-      "lat": 13.5269784,
-      "lng": 74.8731879,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 13.21428,
+      "lng": 74.99234,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1267739 · Karkala"
     },
     {
       "market": "Kundapura APMC",
       "district": "Udupi",
-      "lat": 13.5269784,
-      "lng": 74.8731879,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 13.63126,
+      "lng": 74.6902,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1273834 · Kundapura"
     },
     {
       "market": "Udupi APMC",
       "district": "Udupi",
-      "lat": 13.5269784,
-      "lng": 74.8731879,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 13.33467,
+      "lng": 74.74617,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1253952 · Udupi"
     },
     {
       "market": "Haliyala APMC",
       "district": "Uttara Kannada",
-      "lat": 14.7253795,
-      "lng": 74.6403389,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 15.32864,
+      "lng": 74.75638,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1270482 · Haliyal"
     },
     {
       "market": "Honnavar APMC",
       "district": "Uttara Kannada",
       "lat": 14.2979324,
       "lng": 74.4522991,
-      "geoConfidence": "EXACT",
-      "source": "Nominatim market query"
+      "geoConfidence": "MARKET",
+      "source": "OpenStreetMap via Nominatim · market feature"
     },
     {
       "market": "Karwar APMC",
       "district": "Uttara Kannada",
-      "lat": 14.7253795,
-      "lng": 74.6403389,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 14.81361,
+      "lng": 74.12972,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1267635 · Karwar"
     },
     {
       "market": "Kumta APMC",
       "district": "Uttara Kannada",
-      "lat": 14.7253795,
-      "lng": 74.6403389,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 14.42853,
+      "lng": 74.4189,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1265645 · Kumta"
     },
     {
       "market": "Mundgod APMC",
       "district": "Uttara Kannada",
-      "lat": 14.7253795,
-      "lng": 74.6403389,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 14.97144,
+      "lng": 75.03658,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1262510 · Mundgod"
     },
     {
       "market": "Siddapur APMC",
       "district": "Uttara Kannada",
-      "lat": 14.7253795,
-      "lng": 74.6403389,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 14.34322,
+      "lng": 74.894,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1256385 · Siddapur"
     },
     {
       "market": "Sirsi APMC",
       "district": "Uttara Kannada",
-      "lat": 14.7253795,
-      "lng": 74.6403389,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 14.62072,
+      "lng": 74.83554,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1256047 · Sirsi"
     },
     {
       "market": "Yellapur APMC",
       "district": "Uttara Kannada",
-      "lat": 14.7253795,
-      "lng": 74.6403389,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 14.9637,
+      "lng": 74.70929,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1252744 · Yellapur"
     },
     {
       "market": "H.B. Halli APMC",
       "district": "Vijayanagara",
-      "lat": 14.9428567,
-      "lng": 76.0448007,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 15.04344,
+      "lng": 76.19888,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 8441668 · Hagaribommanahalli"
     },
     {
       "market": "Hoovinahadagali APMC",
       "district": "Vijayanagara",
-      "lat": 14.9428567,
-      "lng": 76.0448007,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 15.02048,
+      "lng": 75.93185,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1269849 · Hadagalli"
     },
     {
       "market": "Hospet APMC",
       "district": "Vijayanagara",
-      "lat": 14.9428567,
-      "lng": 76.0448007,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 15.26954,
+      "lng": 76.3871,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1269935 · Hosapete"
     },
     {
       "market": "Kottur APMC",
       "district": "Vijayanagara",
-      "lat": 14.9428567,
-      "lng": 76.0448007,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 14.82442,
+      "lng": 76.22005,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1265905 · Kotturu"
     },
     {
       "market": "Kudligi APMC",
       "district": "Vijayanagara",
-      "lat": 14.9428567,
-      "lng": 76.0448007,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 14.905,
+      "lng": 76.38527,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1265795 · Kudligi"
     },
     {
       "market": "Sandur APMC",
       "district": "Vijayanagara",
-      "lat": 14.9428567,
-      "lng": 76.0448007,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 15.08613,
+      "lng": 76.54692,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1257456 · Sandur"
     },
     {
       "market": "Sandur Apmc",
       "district": "Vijayanagara",
-      "lat": 14.9428567,
-      "lng": 76.0448007,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 15.08613,
+      "lng": 76.54692,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1257456 · Sandur"
     },
     {
       "market": "Indi APMC",
       "district": "Vijayapura",
-      "lat": 16.814415,
-      "lng": 75.8933856,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 17.17735,
+      "lng": 75.9526,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1269751 · Indi"
     },
     {
       "market": "Sindagi APMC",
       "district": "Vijayapura",
-      "lat": 16.814415,
-      "lng": 75.8933856,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 16.91883,
+      "lng": 76.23368,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1256214 · Sindgi"
     },
     {
       "market": "Talikot APMC",
       "district": "Vijayapura",
-      "lat": 16.814415,
-      "lng": 75.8933856,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 16.47311,
+      "lng": 76.31085,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1255122 · Talikota"
     },
     {
       "market": "Vijayapura APMC",
       "district": "Vijayapura",
-      "lat": 16.814415,
-      "lng": 75.8933856,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 16.82442,
+      "lng": 75.71537,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1275701 · Vijayapura"
     },
     {
       "market": "Shahapur APMC",
       "district": "Yadgir",
-      "lat": 16.5744123,
-      "lng": 76.9254434,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 16.69605,
+      "lng": 76.8422,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1256722 · Shahpur"
     },
     {
       "market": "Shorapur APMC",
       "district": "Yadgir",
-      "lat": 16.5744123,
-      "lng": 76.9254434,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 16.521,
+      "lng": 76.75738,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1256431 · Shorapur"
     },
     {
       "market": "Shorapur Apmc",
       "district": "Yadgir",
-      "lat": 16.5744123,
-      "lng": 76.9254434,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 16.521,
+      "lng": 76.75738,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1256431 · Shorapur"
     },
     {
       "market": "Yadgir APMC",
       "district": "Yadgir",
-      "lat": 16.5744123,
-      "lng": 76.9254434,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 16.77007,
+      "lng": 77.13755,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1252822 · Yadgir"
     },
     {
       "market": "Shahapur APMC",
       "district": "Yadgiri",
-      "lat": 16.7633571,
-      "lng": 77.1384994,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 16.69605,
+      "lng": 76.8422,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1256722 · Shahpur"
     },
     {
       "market": "Shorapur APMC",
       "district": "Yadgiri",
-      "lat": 16.7633571,
-      "lng": 77.1384994,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 16.521,
+      "lng": 76.75738,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1256431 · Shorapur"
     },
     {
       "market": "Yadgir APMC",
       "district": "Yadgiri",
-      "lat": 16.7633571,
-      "lng": 77.1384994,
-      "geoConfidence": "DISTRICT",
-      "source": "Nominatim district fallback"
+      "lat": 16.77007,
+      "lng": 77.13755,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1252822 · Yadgir"
+    },
+    {
+      "market": "Karwar APMC",
+      "district": "Karwar(Uttar Kannad)",
+      "lat": 14.81361,
+      "lng": 74.12972,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1267635 · Karwar"
+    },
+    {
+      "market": "Kumta APMC",
+      "district": "Karwar(Uttar Kannad)",
+      "lat": 14.42853,
+      "lng": 74.4189,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1265645 · Kumta"
+    },
+    {
+      "market": "Mundgod APMC",
+      "district": "Karwar(Uttar Kannad)",
+      "lat": 14.97144,
+      "lng": 75.03658,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1262510 · Mundgod"
+    },
+    {
+      "market": "Sirsi APMC",
+      "district": "Karwar(Uttar Kannad)",
+      "lat": 14.62072,
+      "lng": 74.83554,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1256047 · Sirsi"
+    },
+    {
+      "market": "Bantwala APMC",
+      "district": "Mangalore(Dakshin Kannad)",
+      "lat": 12.8905,
+      "lng": 75.03489,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1277201 · Bantval"
+    },
+    {
+      "market": "Belthangdi APMC",
+      "district": "Mangalore(Dakshin Kannad)",
+      "lat": 12.98799,
+      "lng": 75.28241,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 12720101 · Belthangady"
+    },
+    {
+      "market": "Mangalore APMC",
+      "district": "Mangalore(Dakshin Kannad)",
+      "lat": 12.91723,
+      "lng": 74.85603,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1263780 · Mangaluru"
+    },
+    {
+      "market": "Sulya APMC",
+      "district": "Mangalore(Dakshin Kannad)",
+      "lat": 12.561,
+      "lng": 75.38741,
+      "geoConfidence": "TOWN",
+      "source": "GeoNames 1255482 · Sullya"
     }
   ]
 }

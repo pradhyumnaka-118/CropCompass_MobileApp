@@ -36,6 +36,13 @@ data class VarietyGrade(val variety: String, val grade: String) {
     fun label(): String = "${variety.ifBlank { "Variety not reported" }} · Grade ${grade.ifBlank { "not reported" }}"
 }
 
+fun coordinateLabel(mandi: Mandi): String = when (mandi.geoConfidence) {
+    "MARKET", "EXACT" -> "market area"
+    "TOWN" -> "town centre"
+    "DISTRICT" -> "district centre"
+    else -> "approximate location"
+}
+
 fun coordinatesFor(mandi: Mandi): GeoPoint? {
     val lat = mandi.lat ?: return null
     val lng = mandi.lng ?: return null
@@ -145,7 +152,7 @@ fun buildMandiOffer(
         grossIncome = gross,
         transportCost = transport,
         netIncome = netIncome(price.modal, quantityQuintals, roadDistance, ratePerQuintalKm),
-        approximateDistance = mandi.geoConfidence == "DISTRICT"
+        approximateDistance = mandi.geoConfidence !in setOf("MARKET", "EXACT")
     )
 }
 

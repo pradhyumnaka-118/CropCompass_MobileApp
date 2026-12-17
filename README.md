@@ -1,5 +1,11 @@
 # Crop Compass
 
+## Demo and live builds
+
+The checked-in [demo APK](CropCompass-debug.apk) includes offline history and location data but no data.gov.in API key. For live refresh, set `DATA_GOV_API_KEY` and `DATA_GOV_RESOURCE_ID=9ef84268-d588-465a-a308-a864a43d0070` in the ignored root `local.properties`, then run `./gradlew assembleDebug`. The [USB helper](scripts/connect-phone.sh) prefers the local debug output if present, otherwise it installs the demo. Never commit a locally keyed build.
+
+[Light screenshots](output/pdf/Crop_Compass_Light_Screenshots_v2.pdf) · [Presentation guide](output/pdf/Crop_Compass_Presentation_Guide_v2.pdf) · [Implementation notes](IMPLEMENTATION_STATUS.md)
+
 Startup shows preparation progress while offline history loads, with retry on failure. Tab work cancels when its view closes; background refresh keeps the visible screen stable. Crop search waits 250 ms after typing and long other-market lists use **Show more** batches of 20.
 
 Compare filters are stored separately from the profile mandi. Invalid saved market selections from earlier versions are repaired on launch, restoring the Today overview.
@@ -28,7 +34,7 @@ Compare dates uses only reports stored in Room. It shows modal price as the head
 
 The sell/hold signal and estimate use only the same mandi, commodity, variety, grade, and unit as the current report. They require 14 distinct report dates overall and at least 5 matching reports in the last 30 days. A move greater than 25% from the 30-day average is labelled “Unusual move, check grade or source”. The 7-day estimate and backtest MAE appear only with at least 5 eligible backtest points; the estimate is a moving average and is labelled “Estimate, not advice”.
 
-On **Best mandi for me**, estimated net income is `modal price × quantity − estimated road distance × assumed transport rate × quantity`. A Variety / Grade selector defaults to the exact pair reported by the most mandis for that crop; only exact-pair reports are ranked, and same-variety alternate grades are listed separately. It uses Rs./Quintal modal reports from the last 7 days and Haversine distance × 1.3. Reports 8–30 days old are marked stale; older reports are excluded. Net totals state the selected quintal quantity, and a note gives the transport-rate crossover for the top two markets. The rate defaults to Rs 0.25 per quintal per km and is labelled an assumption. Of 282 market/district pairs, 9 have exact Nominatim market coordinates, 265 use district-centre approximations, and 8 lack coordinates and are omitted. These estimates are comparisons, not guaranteed payouts. The signal appears on commodity detail and as a short phrase on Today cards.
+On **Best mandi for me**, estimated net income is `modal price × quantity − estimated road distance × assumed transport rate × quantity`. A Variety / Grade selector defaults to the exact pair reported by the most mandis for that crop; only exact-pair reports are ranked, and same-variety alternate grades are listed separately. It uses Rs./Quintal modal reports from the last 7 days and Haversine distance × 1.3. Reports 8–30 days old are marked stale; older reports are excluded. Net totals state the selected quintal quantity, and a note gives the transport-rate crossover for the top two markets. The rate defaults to Rs 0.25 per quintal per km and is labelled an assumption. Of 282 bundled market/district entries, 13 use mapped market features, 268 use approximate towns or localities, and one retains a district fallback. These are not verified gate coordinates. Distances are estimates, not routes. These estimates are comparisons, not guaranteed payouts. The signal appears on commodity detail and as a short phrase on Today cards.
 
 ## Account backend
 

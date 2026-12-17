@@ -1,59 +1,30 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:gravity="center_vertical"
-    android:padding="28dp"
-    android:background="@color/cream">
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="✳"
-        android:textColor="@color/green"
-        android:textSize="56sp"
-        android:contentDescription="Crop Compass mark" />
-
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:text="Crop Compass"
-        android:textColor="@color/ink"
-        android:textSize="36sp"
-        android:textStyle="bold" />
-
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:text="Search 157 crops. Compare mandi prices."
-        android:textColor="@color/muted"
-        android:textSize="19sp" />
-
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="20dp"
-        android:text="Simple market information for your next selling decision."
-        android:textColor="@color/ink"
-        android:textSize="16sp" />
-
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/startButton"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="32dp"
-        android:minHeight="56dp"
-        android:text="Explore markets"
-        android:textSize="17sp" />
-
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:gravity="center"
-        android:text="Offline AGMARKNET snapshot · dates shown"
-        android:textColor="@color/muted"
-        android:textSize="13sp" />
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@color/cream">
+    <FrameLayout android:layout_width="match_parent" android:layout_height="260dp">
+        <ImageView android:layout_width="match_parent" android:layout_height="match_parent"
+            android:scaleType="fitXY" android:src="@drawable/intro_fields" android:importantForAccessibility="no"/>
+        <ImageView android:layout_width="138dp" android:layout_height="138dp"
+            android:layout_gravity="center" android:translationY="-22dp"
+            android:src="@mipmap/ic_launcher" android:importantForAccessibility="no"/>
+    </FrameLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_weight="1" android:gravity="center_vertical" android:orientation="vertical" android:padding="28dp">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="KARNATAKA  /  MANDI PRICES" android:textSize="12sp" android:letterSpacing="0.13"
+            android:textStyle="bold" android:textColor="@color/green_dark"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="10dp" android:text="Crop Compass" android:textColor="@color/ink"
+            android:textSize="38sp" android:letterSpacing="-0.035" android:textStyle="bold"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="14dp" android:text="Compare mandi prices and see what you could earn after transport."
+            android:textColor="@color/muted" android:textSize="19sp" android:lineSpacingExtra="4dp"/>
+    </LinearLayout>
+    <com.google.android.material.button.MaterialButton android:id="@+id/startButton"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginStart="28dp" android:layout_marginEnd="28dp"
+        android:minHeight="62dp" android:text="Explore markets" android:textSize="17sp"/>
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:padding="18dp" android:layout_marginBottom="12dp" android:gravity="center"
+        android:text="AGMARKNET · Saved prices available offline" android:textColor="@color/muted" android:textSize="13sp"/>
 </LinearLayout>

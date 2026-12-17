@@ -1,4 +1,14 @@
-# Mandi geocoding report
+# Mandi location coverage · v2
+
+Of 282 bundled market/district entries, 13 use mapped market features, 268 use approximate towns or localities, and one retains a district fallback. These are not verified gate coordinates. Distances are estimates, not routes. There are 171 distinct coordinate pairs. District spelling variants and market aliases can share a location. Bagalkot(Bigali) remains a district fallback because its name is ambiguous.
+
+The [bundled mapping](../app/src/main/assets/data/mandi_coords.json) records the source per row. Town names were matched within Karnataka using district codes and reviewed spelling variants, including historical district changes. Source: [GeoNames India](https://download.geonames.org/export/dump/IN.zip), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), filtered and matched 17 Dec 2026. Additional town and market features: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL, via Nominatim. Hotel, bus stop, office and road hits were not accepted as markets.
+
+Treat the old geocoding script as a v1 candidate generator only. Do not overwrite the v2 asset with its raw output. Review new candidates, retain source and confidence, bump the version and test the upgrade.
+
+## Historical v1 report (superseded)
+
+
 
 - Distinct bundled market/district pairs: **282**
 - Exact coordinates: **9** (includes 0 manual overrides)

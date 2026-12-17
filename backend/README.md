@@ -11,7 +11,7 @@ npm install
 npm start
 ```
 
-The server listens on `0.0.0.0:8000`. Android emulator builds use `http://10.0.2.2:8000/` by default. Set `CROP_COMPASS_BACKEND_URL` in root `local.properties` for a different API base URL. `/health` returns a small status response.
+The server listens on `127.0.0.1:8000 by default (override with HOST)`. Android emulator builds use `http://10.0.2.2:8000/` by default. Set `CROP_COMPASS_BACKEND_URL` in root `local.properties` for a different API base URL. `/health` returns a small status response.
 
 ## Routes
 
@@ -27,3 +27,17 @@ Existing SQLite databases are upgraded at startup to add the `mandi` profile fie
 ## Deployment
 
 This server is a development backend. Deploy behind HTTPS, set `JWT_SECRET` to a stable random secret, attach persistent managed storage, and add rate limiting, monitoring, backups, and a privacy policy before public release. Do not expose it over plain HTTP on a public network.
+
+## Physical Android phone (development)
+
+With dependencies installed, connect one phone, authorize USB debugging and run
+`./scripts/connect-phone.sh` from the repository root. It updates the debug APK
+without clearing data and forwards the phone’s loopback port 8000 to this Mac.
+Keep the USB cable and server connected; repeat after reconnecting. Use only
+test credentials with a local debug build. For standalone use set
+`CROP_COMPASS_BACKEND_URL=https://your-api-host/` in local.properties and rebuild.
+A working HTTPS deployment with persistent storage is required for remote sync.
+
+Guest choices are private app preferences on the device. Signed-in saves update
+the server first, then the device cache. Logging out restores the guest choices.
+Only the active seven-day session is remembered, not a list of passwords.

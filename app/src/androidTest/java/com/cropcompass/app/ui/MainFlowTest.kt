@@ -394,6 +394,20 @@ class MainFlowTest {
         }
     }
 
+    @Test fun compareFiltersCropsBySubstring() {
+        ActivityScenario.launch(MainActivity::class.java).use {
+            waitForKarnatakaSeed()
+            onView(withId(R.id.nav_analytics)).perform(selectTab())
+            dismissInitialDatePicker()
+            waitForVisibleButton("Search")
+            onView(withText("Today vs yesterday")).check(androidx.test.espresso.assertion.ViewAssertions.doesNotExist())
+            onView(withContentDescription("Choose commodity")).perform(click())
+            onView(withHint("Search crops")).perform(typeText("angO"), closeSoftKeyboard())
+            onView(withText("Mango")).perform(click())
+            onView(withContentDescription("Choose commodity")).check(matches(withText("Mango")))
+        }
+    }
+
     @Test fun compareDatesKeepsGradeAndFlagsTheReportedMinOutlier() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val profile = context.getSharedPreferences("crop-compass-profile", android.content.Context.MODE_PRIVATE)
@@ -489,7 +503,7 @@ class MainFlowTest {
                 assertTrue("live rows should not shorten bundled coverage", allMandisAndDates.second >= "2026-12-14")
             }
             onView(withId(R.id.nav_profile)).perform(selectTab())
-            onView(withText("Settings · Data & refresh")).perform(click())
+            onView(withContentDescription("Settings · Data & refresh")).perform(click())
             waitForVisibleTextContaining("Stored history ·")
             val storedCount = runBlocking { dao.priceCount() }
             onView(withText(containsString("Stored history · ${String.format(Locale.US, "%,d", storedCount)} reports ·"))).check(matches(isDisplayed()))
@@ -502,7 +516,7 @@ class MainFlowTest {
         InstrumentationRegistry.getInstrumentation().targetContext.getSharedPreferences("crop-compass-live-data", android.content.Context.MODE_PRIVATE)
             .edit().putLong("refreshed-at", System.currentTimeMillis()).apply()
         withTimeout(180000) {
-            while (prefs.getInt("dataset-version", 0) < 5 || prefs.getInt("mandi-coordinates-version", 0) < 1 || dao.priceCount() < 289730) delay(250)
+            while (prefs.getInt("dataset-version", 0) < 5 || prefs.getInt("mandi-coordinates-version", 0) < 2 || dao.priceCount() < 289730) delay(250)
         }
         // Seed completion precedes the UI transaction that replaces preparation content.
         waitForVisibleButton("Compare dates")

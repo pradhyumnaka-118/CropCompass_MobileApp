@@ -1,1 +1,19 @@
-<resources><style name="Theme.CropCompass" parent="Theme.Material3.DayNight.NoActionBar"><item name="colorPrimary">@color/green</item><item name="colorSecondary">@color/gold</item><item name="android:statusBarColor">@color/green_dark</item><item name="android:navigationBarColor">@color/cream</item><item name="android:windowLightNavigationBar">true</item><item name="android:fontFamily">sans</item></style></resources>
+<?xml version="1.0"?>
+<resources>
+  <style name="Theme.CropCompass" parent="Theme.Material3.DayNight.NoActionBar">
+    <item name="colorPrimary">@color/green</item>
+    <item name="colorOnPrimary">@color/cream</item>
+    <item name="colorSurface">@color/card_surface</item>
+    <item name="colorSurfaceContainerHigh">@color/card_surface</item>
+    <item name="colorOnSurface">@color/ink</item>
+    <item name="colorSecondary">@color/gold</item>
+    <item name="android:statusBarColor">@color/cream</item>
+    <item name="android:navigationBarColor">#113629</item>
+    <item name="android:windowLightStatusBar">?attr/isLightTheme</item>
+    <item name="android:windowLightNavigationBar">false</item>
+    <item name="android:fontFamily">sans</item>
+  </style>
+  <style name="NavIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+    <item name="android:color">#295B45</item>
+  </style>
+</resources>

@@ -1,5 +1,31 @@
 # Crop Compass status
 
+## Market location update · version 2 — 2026-12-17
+
+- Of 282 bundled market/district entries, 13 use mapped market features, 268 use approximate towns or localities, and one retains a district fallback. These are not verified gate coordinates. Distances are estimates, not routes. Earlier coverage counts below describe version 1.
+- Existing installations load the new coordinates in one Room transaction on opening the main tabs. No account reset or price reimport is needed. GPS handling, the 1.3 distance multiplier, freshness, rate and ranking formula are unchanged.
+- Verified 30 JVM tests and the net-income instrumentation test. The emulator upgraded from v1 to v2 and all 282 Room entries received coordinates. See [source notes](tools/geocode_report.md).
+
+## Crop Compass identity — 2026-12-17
+
+- Added a logout arrow aligned with Settings and a two-leaf sprout with sunrise and field rows. The welcome screen and adaptive launcher icon share the same vector, with a monochrome variant for themed launchers and a legacy fallback. Verified the welcome screen, signed-in header and themed launcher on the A142 without logging out. Rebuilt the debug APK and ran the JVM suite.
+## Appearance and settings — 2026-12-17
+
+- Removed negative header margins that clipped the gear. Settings now groups appearance, automatic and manual refresh, history, default search radius, Android permission management and app information. Theme and search defaults are stored on this device.
+- Verified the complete gear, Light and Dark rendering, System selection, Back navigation and synced account on the physical A142. Restored System after testing. Debug APK and test APK built; JVM tests passed.
+
+## Profile settings shortcut — 2026-12-17
+
+- Replaced the bottom text link with a 48 dp gear in the top-right of the Profile header, with a tooltip and accessibility label. Verified on the connected A142 that tapping the gear opens Settings → Data & refresh and returning to Profile retains the synced session. Debug build and JVM tests passed.
+
+## Android phone layout, location and account sync — 2026-12-17
+
+- Forest navigation, outlined icons, adaptive foreground colours, shared rounded headers and system-bar/cutout spacing. Compare has four shortcuts, separated dates and a substring-searchable crop picker.
+- Current location is opt-in per Best mandi screen. Each recalculation from that origin requests another fix. The app rejects stale callbacks, displays provider accuracy and gives GPS time to improve network readings. No GPS coordinates are sent to the account service. Distances remain straight-line × 1.3, not actual road routes. District-centre coordinates remain approximate.
+- Guest preferences stay in private Android preferences. Signed-in saves PATCH the account before updating the device cache. Logout restores guest choices. Synced is shown only after a successful profile fetch. SQLite keeps separate users and bcrypt hashes; the current token is encrypted on device and expires after seven days.
+- Local debug setup: [phone connection script](scripts/connect-phone.sh) installs the [APK](CropCompass-debug.apk) and forwards USB port 8000. See [backend setup](backend/README.md). Installed the update on the physical A142 via USB without clearing data. Verified the guest Profile screen, HTTP 200 from the phone to the local health endpoint and HTTP 401 for an unauthenticated profile request. Personal login remains untested; standalone login requires a deployed HTTPS API. No public deployment or physical GPS verification was performed.
+- Verification: 28 JVM tests and 13 API 37 emulator tests passed on the full dark-mode run. The first light-mode run had an existing signed-in session during a guest-only test. Tested signup, login, logout and session recreation with disposable accounts and confirmed separate saved crops after PATCH and re-login against an isolated in-memory server.
+
 ## Account identity and authentication forms — 2026-12-17
 
 - Signed-in Profile uses the saved user's name as its heading ("Your account" when no name was supplied), keeps the account email visible, and places **Log out** at the top right. Login/signup controls are available only after logout; both API entry points also reject account replacement while a session exists.
