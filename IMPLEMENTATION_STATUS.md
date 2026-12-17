@@ -1,57 +1,80 @@
-# Crop Compass — phases A–F
+# Crop Compass status
 
-Real Agmarknet CSV has **not been supplied**. Phase A generates a reproducible, synthetic test fixture. Its market identities, prices, arrivals and coordinate positions are test values, not government observations. No fixture record may be relabelled as real.
+## Built
 
-## Phase A — verified fixture pipeline
+- A welcome page with the Crop Compass title and one **Explore markets** button.
+- The button opens the main screen through an explicit Android Intent.
+- Four bottom tabs: Today, Find mandi, Compare dates, and Profile.
+- An offline Karnataka-only AGMARKNET-derived dataset with 154 searchable commodities and 289,649 de-duplicated mandi price records dated 2025-10-27 through 2026-12-14.
+- Find mandi searches the full bundled crop list and ranks available markets by modal price.
+- Each price record includes its market, district, state, reporting date, and min/modal/max prices.
+- Compare dates replaces the Season screen. It compares two report dates, plots min/modal/max and modal history, and ranks statewide gainers/losers. Profile saves a name, district, and crop locally.
+- The dataset loads into Room on first launch. No CSV import or internet connection is needed to run the demo.
 
-Implemented: chunked pandas ingestion, Karnataka filter, explicit unit conversion, date validation, SQLite staging/deduplication, bounded history assets, coordinate validation/manual overrides, optional rate-limited cached Nominatim, Kannada name overrides, quality report and reproducible fixture tooling.
+## Data boundary
 
-Ran `python -m unittest discover -s tools -p test_pipeline.py -v`: 3 tests passed after fixing Windows SQLite cleanup. Ran `python tools/build_karnataka_data.py`: 1,650 synthetic observations, 6 synthetic mandis, 5 crops, 31 reference districts, 60 actual history days (2026-09-07 through 2026-11-05), well below 30 MB. Ran `assembleDebug`, `testDebugUnitTest` (2 passed) and `connectedDebugAndroidTest` (2 passed) after bundling assets. Real CSV and network geocoding remain unverified/not supplied; no Nominatim requests were made.
+Prices use a live Karnataka data.gov.in refresh when online and retain the bundled/previously fetched Room data for offline use. The bundle combines the current AGMARKNET extract with 277,898 rows from the historical Variety-wise Daily Market Prices resource, yielding 289,649 de-duplicated rows through 2026-12-14. Mandi reporting may be incomplete; see [DATASETS.md](docs/DATASETS.md) for source, license, build steps, coverage, and limits.
 
-## Phase B — verified offline region selection
+## Removed from the product
 
-Hilt/Room compile successfully. Added anchored selectors, first-run onboarding, dependent district/mandi lists, DataStore region/settings persistence, a permission-rationale/location suggestion flow, and AppCompat locale switching with English/Kannada core resources. Ran assembleDebug, testDebugUnitTest (6 passed), connectedDebugAndroidTest (4 passed). Region test selected Mandya → TEST Market 3 and verified Home/Profile; Room test verified re-seeding preserves personal tables. Screenshots captured for login, registration, onboarding, profile. GPS permission/provider behavior and Kannada recreation still need integration checks. No actual GPS or external geocoding is claimed verified.
+CSV import and mapping, reports, notifications, map, camera/gallery, analytics charts, language/theme controls, and the former five-tab navigation.
 
-## Phase C — verified fixture browsing
+## Build
 
-Implemented Home suggestions/recent searches, observed prices and changes, 7-day movers, dependent price filters and sorts, district/mandi browsing, commodity detail and Vico min/modal/max and arrivals charts. Ran assembleDebug, testDebugUnitTest (6 passed), connectedDebugAndroidTest (6 passed), including search→detail, range switches, price filtering, district→mandi navigation. All prices identify their mandi/date/unit and fixture status. Missing dates are not interpolated into records. Screenshots saved; chart framing is being improved in the next capture run.
+`./gradlew assembleDebug` creates the APK at `app/build/outputs/apk/debug/app-debug.apk`; the presentation copy is `CropCompass-debug.apk`.
 
-## Phase D — verified fixture comparison/map flow
+## Account backend — 2026-12-17
 
-Implemented deterministic ranking, editable quantity/origins/rate/radius, same-variety/unit/source checks, exclusion beyond 30 days, age/date warnings, Vico net bars and matched-date mandi overlays. osmdroid renders offline markers, zoom-dependent clusters, price colors, approximate coordinate styles and a detail sheet with actions; tiles are opt-in and attributed. A persistent test-data banner remains visible while scrolling. Ran assembleDebug, testDebugUnitTest (10 passed), connectedDebugAndroidTest (7 passed). Map device test used the accessible marker text alternative, which shares the marker callback; direct geographic marker tapping and external maps navigation are not yet claimed tested. Synthetic-coordinate external navigation is deliberately disabled.
+- Added a runnable account API in [backend/server.js](backend/server.js), using Express and SQLite. It supports sign-up, log-in, reading the signed-in profile, and updating profile fields.
+- Passwords are salted bcrypt hashes; bearer sessions are signed JWTs. The Android app saves its token with encrypted shared preferences and continues to retain the profile fields locally for offline display.
+- Replaced the device-only Profile form with sign-up/log-in controls, using the existing theme and input/button styles. Signed-in users can sync their name, district, and preferred crop or log out.
+- The Android emulator defaults to `http://10.0.2.2:8000/`. Start the backend with `cd backend && npm install && npm start`. A hosted endpoint is configured with `CROP_COMPASS_BACKEND_URL` in the root `local.properties`.
+- The local backend is running on port 8000 in this development environment, and `./gradlew :app:assembleDebug` succeeds with JDK 21. Account flows have not been exercised in the emulator.
+- This is a local development backend, not a publicly deployed production service. Public use requires an HTTPS host, a stable secret, persistent managed storage, and production protections such as rate limiting and backups.
 
-## Phase E — verified local CRUD/notifications and emulator rules
+## App boundaries
 
-Implemented Room watchlist add/edit/enable/delete/swipe, WorkManager target checks, permission handling, notification channel and debug alert simulation. Implemented report CRUD, private JPEG copies from gallery/camera, Firebase-owned background upload/download/delete and photo storage, plus configured-only Retrofit refresh with timeout/retry and cached retention. Ran assembleDebug, testDebugUnitTest (13 passed), connectedDebugAndroidTest (9 passed), and npm run test:rules (9 passed on local Firestore/Storage emulators). Actual notifications were asserted in NotificationManager; the gallery test supplied a stubbed system-picker result, then verified a real app-owned JPEG and Room report, edit and deletion. Report saves did not alter official price counts. Fixed transient feedback interception in edit tests. The actual external camera, real Firebase account/sync and live data.gov.in response remain unverified without credentials/device setup; ownership rules were tested locally, not deployed.
+Mandi results show reported prices for each mandi and variety matching the crop. They are not nearest-market recommendations. Accounts sync profile fields; market history and app browsing activity are not uploaded.
 
-## Phase F — implemented and verified with test data
+## Live Karnataka price API — checked 2026-12-14
 
-Implemented the swappable on-device forecast, seven future estimates, walk-forward MAE without future leakage, optional version/source-checked Spark insight loading, and data provenance page. Forecast charts display the complete observed/estimated interval. Missing analytics files show an honest empty state. Kannada locale recreation, actual disconnected-network cached browsing, direct geographic marker taps, notifications, and report photo cleanup passed device tests. These final checks supersede the earlier phase-by-phase test limitations for those flows.
+- API: data.gov.in resource title **Current Daily Price of Various Commodities from Various Markets (Mandi)**. The request used `format=json`, `filters[state]=Karnataka`, `limit=500`, and `offset=0`.
+- The response envelope includes `created`, `updated`, `created_date`, `updated_date`, `status`, `total`, `count`, `limit`, `offset`, and `records`. Each record contains `state`, `district`, `market`, `commodity`, `variety`, `grade`, `arrival_date`, `min_price`, `max_price`, and `modal_price`. The first six are text values, `arrival_date` is the date string, and the three prices are JSON numbers.
+- The accepted 500-row page request returned `total=451`, `count=451`, `limit="500"`, and `offset="0"`; all 451 Karnataka records were returned in this single page. This establishes a working page size of 500 for this resource; it does not establish a larger server maximum.
+- Pagination was checked with `limit=1, offset=1`; the response echoed `limit="1"`, `offset="1"` and returned the next record. Clients can advance `offset` by the returned record count until the reported `total` is reached.
+- The request returned prices as numeric JSON values and `arrival_date` in `dd/MM/yyyy` form (sample: `14/12/2026`). Price unit is treated as Rs./Quintal based on this resource's mandi price values; arrivals are not provided by these API rows.
+- All 451 records had `arrival_date=14/12/2026`, so the newest and oldest report dates in this response are both **2026-12-14**. The API metadata `updated_date` was `2026-12-14T17:00:54Z`. These are the dates observed in this specific check, not a guarantee of daily publishing cadence.
+- State, district, market, and commodity filters were exercised using `filters[state]`, `filters[district]`, `filters[market]`, and `filters[commodity]`; the market filter was also checked with a no-match value. The app currently applies the Karnataka state filter only. See [column_mapping.json](column_mapping.json) for the verified field mapping and import key.
+- Live refresh is implemented with Retrofit and paginated state-filtered requests, Room upsert on market + commodity + variety + date, a 12-hour app-open check, swipe refresh on Prices, and unique daily WorkManager work. The app shows report dates, stale labels, prior-report changes, and last-refresh time. A failed request keeps the bundled or previously refreshed Room data.
+- The approved minimal UI adds a Prices list from Today and Settings > Data & refresh from Profile. Existing tab structure and theme are retained.
+- JDK 21 is required for this project's Gradle/Kotlin toolchain. `./gradlew assembleDebug` and `./gradlew testDebugUnitTest connectedDebugAndroidTest` both pass on the connected Medium Phone API 37 emulator.
 
-## Final verification — 6 November 2026
+## Suggested UI changes
 
-- Pipeline: **5 tests passed**, including deterministic fixture generation, cleaning/deduplication, units/dates/coordinates, historical district aliases, missing identities and safe Unicode identifiers.
-- Android: **16 unit tests and 13 device tests passed**, on the Pixel 10 Pro Android 17 emulator. `assembleDebug` and `lintDebug` passed; lint has no errors.
-- Firebase: **9 ownership/security tests passed** against local Firestore/Storage emulators. Rules have not been deployed to a real project.
-- Delivery: debug APK at `app/build/outputs/apk/debug/app-debug.apk`, **26,092,198 bytes**. Its bundled data was compared byte-for-byte with the current source assets.
-- Assets: **154,164 bytes**, 1,650 synthetic price observations, 6 synthetic mandis, 5 crops and 31 reference districts. Actual observations span **8 September–6 November 2026**; `historyDays: 365` is the retention cap, not a claim of 365 observed days. Data version: `19e84eb3bbbb067a499c`.
-- Evidence: **25 device screenshots**, indexed in [docs/screenshots/README.md](docs/screenshots/README.md). Test reports are under `app/build/reports/`.
+- Compare dates is the approved replacement for Season. Minimal entry points are present on Home, Prices, and Commodity Detail. The screen uses the existing theme and four-tab navigation; the former arrivals summary is removed.
+- Compare dates includes commodity/mandi selection, a saved mandi default (or All Karnataka mandis), data-backed MaterialDatePicker constraints, nearest-earlier quick-select behavior, price cards, grouped bar and modal history charts, and statewide top-five gainers/losers. Queries run on IO and empty/error/loading states preserve cached Room data.
+- Historical quick actions now include six-month and one-year comparisons. Graphs use aligned chart cards, concise month ticks over longer periods, paired-date labels, and visually separated gaps; no missing prices are filled in.
+- `column_mapping.json` records the API-to-Room fields. Five comparison logic unit tests and four connected emulator tests pass, and `assembleDebug` succeeds. Visual checks and screenshots were captured from the API 37 emulator at [docs/screenshots/compare-dates.png](docs/screenshots/compare-dates.png), [docs/screenshots/compare-dates-charts.png](docs/screenshots/compare-dates-charts.png), and [docs/screenshots/compare-dates-market-moves.png](docs/screenshots/compare-dates-market-moves.png). The screenshots use Room data after live refresh; the chosen example has no statewide gainers/losers for its matched pair. Network loss was not deliberately simulated in this run.
 
-Reproduce Android verification using Java 21:
+## Karnataka-only dataset verification
 
-```powershell
-$env:JAVA_HOME='C:\Program Files\Android\Android Studio\jbr'
-.\gradlew.bat :app:assembleDebug :app:testDebugUnitTest :app:connectedDebugAndroidTest :app:lintDebug --console=plain
-python -m unittest discover -s tools -p test_pipeline.py -v
-npm.cmd run test:rules
-```
+- State selection: `data/state_config.json` (default: Karnataka).
+- The former all-India app snapshot was moved intact to `data/raw/market_snapshot_all_india.json`; the app now bundles only `assets/data/market_snapshot.bin`.
+- The initial state import contained **31 districts, 160 mandis, 138 commodities, 104,694 price records**, dated **2025-10-27 through 2026-05-31**. The updated bundle also contains historical data from data.gov.in resource `35985678-0d79-46b4-9ed6-6f13308a1d24`: 277,898 Karnataka report rows from **2025-11-10 through 2026-12-14**. After merge and market-label normalization, the offline bundle has **289,649 records, 154 commodities, and 282 market/district labels**, dated **2025-10-27 through 2026-12-14**. Historical source rows have no arrivals field; no arrivals are inferred.
+- Dataset version 4 loads the expanded bundled rows additively into Room and preserves existing fetched prices. The compressed asset is about 3.03 MB.
+- `connectedDebugAndroidTest`: **3 emulator tests passed**, including database assertions for these counts and Karnataka-only states. `testDebugUnitTest` completed successfully but reports `NO-SOURCE` because this repository has no JVM unit test files.
+- The rebuilt presentation APK was checked: its only packaged asset is the compressed Karnataka dataset. The Home screen layout and styles were not changed.
+- Watchlist and farmer-report features/tables were not present in the inspected source tree. The reseed clears and writes only the existing `Mandi` and `PriceRecord` tables.
 
-Connected tests install/remove the instrumented application; use a disposable emulator for repeat runs.
+## Blank price lists follow-up
 
-## Configuration and verification still required
+- The Home and Find mandi lists appeared empty because the latest-price queries compared rows against unindexed history columns. Added Room indexes through a version 5→6 migration so lookups over the Karnataka snapshot complete promptly.
+- Search refreshes are now cancelled when a newer query arrives, preventing a slower earlier keystroke from replacing the current crop results.
+- Verified on Medium Phone API 37: Home displays prices; searching `Rice` displays the Rice result. `connectedDebugAndroidTest` passes all 3 tests, including database query checks and rendered Home/Find mandi row checks.
 
-The delivered app is functional with its prominently labelled **TEST DATA — not real prices** fixture. No real Agmarknet CSV was supplied. Add real CSV files to `data/raw/`, run the documented pipeline and rebuild before evaluating real market recommendations. Large real-data performance, live geocoding and real-data coverage have not been measured.
+## Historical comparison refresh — 2026-12-15
 
-Real accounts and cloud report/photo synchronization require `google-services.json`, enabled Firebase providers/services, and deployed rules. Live Firebase sign-in, account restoration, report upload/download and remote deletion have not been verified. Local CRUD and emulator ownership rules have been verified. Optional live data.gov.in refresh requires a key and verified resource ID; no live API payload was tested. Optional Spark JSON files were not supplied, so populated insight cards are intentionally absent.
-
-Actual GPS permission/provider behavior, the external camera and navigation to real coordinates have not been tested. The photo device test stubs the system-picker response, then verifies real image import, persistence, preview and deletion. Core navigation/actions and available name overrides support Kannada; some detailed help/error text remains English. Synthetic coordinates are labelled approximate and external navigation is disabled for fixture markets.
+- Added 277,898 Karnataka reports from data.gov.in's official Variety-wise Daily Market Prices resource for the 400-day window 2025-11-10 through 2026-12-14. The combined offline bundle now contains 289,649 rows, 154 commodities, and 282 market/district labels, dated 2025-10-27 through 2026-12-14. The compressed asset is 3.03 MB.
+- Historical rows are actual government-reported min/modal/max prices; the source does not include arrival quantity. Duplicate report keys are collapsed, and clear market-name variants are aligned to recent report names. Room loads the expanded bundle additively so existing cached prices are retained.
+- Added six-month and one-year quick comparisons. Updated chart cards, grouping, date/price labels, and long-period month ticks; missing dates remain unconnected. Refreshed [docs/screenshots/compare-dates-charts.png](docs/screenshots/compare-dates-charts.png).
+- Manually installed and opened on the Medium Phone API 37 emulator. The one-year quick selection loaded 15 Dec 2025 and 14 Dec 2026 reported prices for Alasande Gram and rendered both charts. `assembleDebug` passed. Automated tests were not rerun for this update.

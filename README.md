@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 
 # CropCompass_MobileApp
 MAD Project
@@ -127,3 +128,66 @@ Hilt owns the application container and market ViewModel. Room repositories expo
 
 Instrumented acceptance scenarios use the labelled fixture's synthetic IDs; run those scenarios with a fixture bundle. Room reseeding tests also verify preservation of personal records. Unit tests use isolated synthetic inputs. Rule tests use only local emulators. Screenshots and precise passed/unverified checks are recorded in `IMPLEMENTATION_STATUS.md`.
 >>>>>>> bfb4e34 (Initial commit)
+=======
+# Crop Compass
+
+Crop Compass is a simple Android app for checking listed mandi prices, comparing prices across markets and report dates, and saving a few profile details.
+
+## App flow
+
+1. A welcome page introduces Crop Compass.
+2. **Explore markets** opens the main app through an explicit Android Intent.
+3. Four tabs cover the main tasks:
+   - **Today:** a short list of latest available crop prices from the bundled snapshot.
+   - **Find mandi:** search all commodities reported in the Karnataka dataset and compare mandi varieties and dates.
+   - **Compare dates:** compare reported prices for two dates at a mandi or across Karnataka.
+   - **Profile:** sign up or log in, then save name, district, and preferred crop to the account service.
+
+Today and Prices provide a **Compare dates** entry point; commodity details open a prefilled comparison. Profile opens **Settings > Data & refresh**.
+
+Compare dates uses only reports stored in Room. It shows min/modal/max prices for both dates, modal-price history without filling missing dates, and (for All Karnataka mandis) the largest percentage gainers and losers. Quick comparisons fall back to the nearest earlier available report when an exact date is missing. It supports farmers comparing reported prices across dates while deciding when to sell; values are reported modal prices, not live quotes.
+
+## Account backend
+
+The account API is in [backend/](backend/). It stores email, password hashes (bcrypt), and profile fields in a SQLite database; passwords are never stored in plain text. Access tokens are signed JWTs, and the Android app stores its session token using Android encrypted preferences. The app continues to keep a local copy of profile fields for offline display.
+
+To run the local development API, install Node.js 20 or newer, then run:
+
+```sh
+cd backend
+npm install
+npm start
+```
+
+The Android emulator reaches the host API at `http://10.0.2.2:8000/` by default. Set `CROP_COMPASS_BACKEND_URL=https://your-api-host/` in the root `local.properties` to connect to a hosted API. The local SQLite database and signing key are generated in `backend/` and ignored by version control. The API is a development backend: before public deployment, use a host with HTTPS, set a stable random `JWT_SECRET`, and configure persistent database storage and operational protections such as rate limiting and backups.
+
+## Market data
+
+The app bundles Karnataka-only AGMARKNET prices from the India Data Portal current extract and data.gov.in's historical **Variety-wise Daily Market Prices Data of Commodity** resource. The bundle contains 289,649 de-duplicated mandi price records for 154 commodities, dated 27 October 2025 through 14 December 2026. It refreshes from the current data.gov.in mandi price API when online; the bundled and previously fetched Room records remain available offline. The sources may omit mandis or crops that were not reported.
+
+See [the dataset notes](docs/DATASETS.md) for the sources, license, build command, coverage limits, and searchable names in [data/crop_selection.txt](data/crop_selection.txt). The single state setting is [data/state_config.json](data/state_config.json); the previous nationwide app snapshot is retained in `data/raw/` and excluded from app assets.
+
+## Build and run
+
+Open the project in Android Studio with JDK 21 and Android SDK 35 or newer, sync Gradle, and run the `app` configuration on an emulator/device. From a terminal configured with `JAVA_HOME` and `ANDROID_HOME`:
+
+```sh
+./gradlew assembleDebug
+```
+
+Install `app/build/outputs/apk/debug/app-debug.apk`. A copy is included at `CropCompass-debug.apk`.
+
+## Project structure
+
+- `app/src/main/java/com/cropcompass/app/ui/`: welcome flow, tabs, and crop search.
+- `app/src/main/java/com/cropcompass/app/data/db/`: Room schema and queries.
+- `app/src/main/java/com/cropcompass/app/data/AccountApi.kt`: Android account API client and encrypted session storage.
+- `backend/server.js`: account API routes and local SQLite storage.
+- `app/src/main/assets/data/market_snapshot.bin`: gzip-compressed Karnataka-only JSONL dataset bundled in the app.
+- `data/crop_selection.txt`: crop names included in the snapshot.
+- `data/state_config.json`: state filter used by the dataset build step.
+- `tools/build_state_dataset.py`: downloads, filters, and builds the state snapshot.
+- `docs/DATASETS.md`: data source and selection notes.
+- `docs/SESSION_LOG.md`: implementation and handoff notes.
+- `docs/screenshots/`: screen captures.
+>>>>>>> 997206d (Update CropCompass app and account backend)

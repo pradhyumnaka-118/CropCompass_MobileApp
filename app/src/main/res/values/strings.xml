@@ -1,4 +1,7 @@
 <resources>
     <string name="app_name">Crop Compass</string>
-    <string name="tagline">Find the Right Market. Grow Your Profit.</string>
+    <string name="nav_today">Today</string>
+    <string name="nav_best">Find mandi</string>
+    <string name="nav_analytics">Compare</string>
+    <string name="nav_profile">Profile</string>
 </resources>

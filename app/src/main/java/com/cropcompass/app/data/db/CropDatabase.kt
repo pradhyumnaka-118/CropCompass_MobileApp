@@ -1,0 +1,126 @@
+package com.cropcompass.app.data.db
+
+import android.content.Context
+import androidx.room.Dao
+import androidx.room.Database
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import androidx.room.Room
+import androidx.room.RoomDatabase
+import androidx.room.ColumnInfo
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
+
+@Dao
+interface CropDao {
+    @Query("SELECT * FROM PriceRecord ORDER BY commodity, date DESC")
+    suspend fun prices(): List<PriceRecord>
+
+    @Query("SELECT COUNT(*) FROM PriceRecord")
+    suspend fun priceCount(): Int
+
+    @Query("SELECT MAX(date) FROM PriceRecord")
+    suspend fun latestDate(): String?
+
+    @Query("SELECT * FROM PriceRecord WHERE market = :market AND commodity = :commodity AND variety = :variety AND date < :date ORDER BY date DESC LIMIT 1")
+    suspend fun previousReport(market: String, commodity: String, variety: String, date: String): PriceRecord?
+
+    @Query("SELECT DISTINCT date FROM PriceRecord WHERE commodity = :commodity AND (:market IS NULL OR market = :market) ORDER BY date")
+    suspend fun datesForSelection(commodity: String, market: String?): List<String>
+
+    @Query("SELECT * FROM PriceRecord WHERE commodity = :commodity AND (:market IS NULL OR market = :market) ORDER BY date DESC, market, variety")
+    suspend fun comparisonHistory(commodity: String, market: String?): List<PriceRecord>
+
+    @Query("SELECT * FROM PriceRecord WHERE commodity = :commodity AND date = :date AND (:market IS NULL OR market = :market) ORDER BY market, variety")
+    suspend fun pricesAt(commodity: String, date: String, market: String?): List<PriceRecord>
+
+    @Query("SELECT * FROM PriceRecord WHERE commodity = :commodity AND date BETWEEN :startDate AND :endDate AND (:market IS NULL OR market = :market) ORDER BY date, market, variety")
+    suspend fun pricesBetween(commodity: String, startDate: String, endDate: String, market: String?): List<PriceRecord>
+
+    @Query("SELECT p.* FROM PriceRecord p WHERE p.date = (SELECT MAX(q.date) FROM PriceRecord q WHERE q.commodity = p.commodity)")
+    suspend fun latestPriceRows(): List<PriceRecord>
+
+    @Query("SELECT p.* FROM PriceRecord p WHERE p.commodity IN (:commodities) AND p.date = (SELECT MAX(q.date) FROM PriceRecord q WHERE q.commodity = p.commodity AND q.mandiId = p.mandiId AND q.variety = p.variety)")
+    suspend fun latestPricesForCommodities(commodities: List<String>): List<PriceRecord>
+
+    @Query("SELECT commodity, SUM(arrivals) AS total FROM PriceRecord GROUP BY commodity")
+    suspend fun arrivalsByCommodity(): List<CropArrivals>
+
+    @Query("SELECT DISTINCT commodity FROM PriceRecord ORDER BY commodity")
+    suspend fun commodities(): List<String>
+
+    @Query("SELECT DISTINCT p.market FROM PriceRecord p INNER JOIN Mandi m ON m.id = p.mandiId WHERE p.commodity = :commodity AND m.state = 'Karnataka' AND p.date = (SELECT MAX(q.date) FROM PriceRecord q WHERE q.commodity = p.commodity) ORDER BY p.market")
+    suspend fun latestMarketsForCommodity(commodity: String): List<String>
+
+    @Query("SELECT * FROM Mandi ORDER BY name")
+    suspend fun mandis(): List<Mandi>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun addMandi(mandi: Mandi): Long
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun addMandis(mandis: List<Mandi>)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun addPrices(prices: List<PriceRecord>)
+
+    @Query("DELETE FROM PriceRecord")
+    suspend fun clearPrices()
+
+    @Query("DELETE FROM Mandi")
+    suspend fun clearMandis()
+}
+
+data class CropArrivals(
+    val commodity: String,
+    @ColumnInfo(name = "total") val total: Double
+)
+
+@Database(entities = [Mandi::class, PriceRecord::class], version = 7, exportSchema = true)
+abstract class CropDatabase : RoomDatabase() {
+    abstract fun dao(): CropDao
+
+    companion object {
+        @Volatile private var instance: CropDatabase? = null
+
+        fun get(context: Context): CropDatabase = instance ?: synchronized(this) {
+            instance ?: Room.databaseBuilder(
+                context.applicationContext,
+                CropDatabase::class.java,
+                "crop-compass.db"
+            ).addMigrations(MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7).fallbackToDestructiveMigration().build().also { instance = it }
+        }
+
+        private val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL("ALTER TABLE PriceRecord ADD COLUMN variety TEXT NOT NULL DEFAULT ''")
+                database.execSQL("ALTER TABLE PriceRecord ADD COLUMN sourceRecordId INTEGER")
+                database.execSQL("DROP INDEX IF EXISTS index_PriceRecord_mandiId_commodity_date")
+                database.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_PriceRecord_sourceRecordId ON PriceRecord (sourceRecordId)")
+            }
+        }
+
+        private val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL("ALTER TABLE PriceRecord ADD COLUMN priceUnit TEXT NOT NULL DEFAULT 'Rs./Quintal'")
+            }
+        }
+
+        private val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL("CREATE INDEX IF NOT EXISTS index_PriceRecord_commodity_date ON PriceRecord (commodity, date)")
+                database.execSQL("CREATE INDEX IF NOT EXISTS index_PriceRecord_commodity_mandiId_variety_date ON PriceRecord (commodity, mandiId, variety, date)")
+            }
+        }
+
+        private val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL("ALTER TABLE PriceRecord ADD COLUMN market TEXT NOT NULL DEFAULT ''")
+                database.execSQL("UPDATE PriceRecord SET market = (SELECT name FROM Mandi WHERE Mandi.id = PriceRecord.mandiId)")
+                database.execSQL("DELETE FROM PriceRecord WHERE id NOT IN (SELECT MAX(id) FROM PriceRecord GROUP BY market, commodity, variety, date)")
+                database.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_PriceRecord_market_commodity_variety_date ON PriceRecord (market, commodity, variety, date)")
+            }
+        }
+    }
+}
