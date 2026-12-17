@@ -1,0 +1,28 @@
+# Android and Gradle outputs
+.gradle/
+**/build/
+.kotlin/
+.idea/
+local.properties
+app/google-services.json
+*.jks
+*.keystore
+
+# Local development environments and editor state
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.vscode/
+.DS_Store
+
+# Backend runtime state and dependencies
+backend/node_modules/
+backend/*.sqlite
+backend/*.sqlite-*
+backend/.jwt-secret
+backend/.env
+
+# Generated local artifacts
+/CropCompass-debug.apk
+tools/geocode_cache.json

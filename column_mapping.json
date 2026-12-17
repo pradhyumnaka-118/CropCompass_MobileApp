@@ -1,0 +1,21 @@
+{
+  "source": "data.gov.in Current Daily Price of Various Commodities from Various Markets (Mandi)",
+  "resource_id_property": "DATA_GOV_RESOURCE_ID",
+  "state_filter": {
+    "query_parameter": "filters[state]",
+    "value": "Karnataka"
+  },
+  "columns": {
+    "state": { "source": "state", "target": "Mandi.state" },
+    "district": { "source": "district", "target": "Mandi.district" },
+    "market": { "source": "market", "target": "Mandi.name; PriceRecord.market" },
+    "commodity": { "source": "commodity", "target": "PriceRecord.commodity" },
+    "variety": { "source": "variety", "target": "PriceRecord.variety" },
+    "grade": { "source": "grade", "target": null, "note": "Retained in API evidence; no Room column" },
+    "arrival_date": { "source": "arrival_date", "target": "PriceRecord.date", "format": "dd/MM/yyyy -> yyyy-MM-dd" },
+    "min_price": { "source": "min_price", "target": "PriceRecord.min", "unit": "Rs./Quintal" },
+    "max_price": { "source": "max_price", "target": "PriceRecord.max", "unit": "Rs./Quintal" },
+    "modal_price": { "source": "modal_price", "target": "PriceRecord.modal", "unit": "Rs./Quintal" }
+  },
+  "deduplication_key": ["market", "commodity", "variety", "arrival_date"]
+}
