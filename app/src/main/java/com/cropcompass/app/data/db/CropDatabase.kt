@@ -38,6 +38,9 @@ interface CropDao {
     @Query("SELECT * FROM PriceRecord WHERE commodity = :commodity AND (:market IS NULL OR market = :market) ORDER BY date DESC, market, variety")
     suspend fun comparisonHistory(commodity: String, market: String?): List<PriceRecord>
 
+    @Query("SELECT * FROM PriceRecord WHERE mandiId = :mandiId AND commodity = :commodity AND variety = :variety AND grade = :grade AND priceUnit = :priceUnit ORDER BY date DESC")
+    suspend fun sellSignalHistory(mandiId: Long, commodity: String, variety: String, grade: String, priceUnit: String): List<PriceRecord>
+
     @Query("SELECT * FROM PriceRecord WHERE commodity = :commodity AND date = :date AND (:market IS NULL OR market = :market) ORDER BY market, variety")
     suspend fun pricesAt(commodity: String, date: String, market: String?): List<PriceRecord>
 
@@ -47,13 +50,13 @@ interface CropDao {
     @Query("SELECT p.* FROM PriceRecord p WHERE p.date = (SELECT MAX(q.date) FROM PriceRecord q WHERE q.commodity = p.commodity)")
     suspend fun latestPriceRows(): List<PriceRecord>
 
-    @Query("SELECT p.* FROM PriceRecord p WHERE p.commodity IN (:commodities) AND p.date = (SELECT MAX(q.date) FROM PriceRecord q WHERE q.commodity = p.commodity AND q.mandiId = p.mandiId AND q.variety = p.variety)")
+    @Query("SELECT p.* FROM PriceRecord p INNER JOIN (SELECT mandiId, commodity, variety, MAX(date) AS latest FROM PriceRecord WHERE commodity IN (:commodities) GROUP BY mandiId, commodity, variety) r ON p.mandiId = r.mandiId AND p.commodity = r.commodity AND p.variety = r.variety AND p.date = r.latest")
     suspend fun latestPricesForCommodities(commodities: List<String>): List<PriceRecord>
 
-    @Query("SELECT p.* FROM PriceRecord p WHERE p.mandiId = :mandiId AND p.date = (SELECT MAX(q.date) FROM PriceRecord q WHERE q.mandiId = p.mandiId AND q.commodity = p.commodity AND q.variety = p.variety)")
+    @Query("SELECT p.* FROM PriceRecord p INNER JOIN (SELECT mandiId, commodity, variety, MAX(date) AS latest FROM PriceRecord WHERE mandiId = :mandiId GROUP BY mandiId, commodity, variety) r ON p.mandiId = r.mandiId AND p.commodity = r.commodity AND p.variety = r.variety AND p.date = r.latest")
     suspend fun latestPricesAtMandi(mandiId: Long): List<PriceRecord>
 
-    @Query("SELECT p.* FROM PriceRecord p WHERE p.mandiId IN (:mandiIds) AND p.date = (SELECT MAX(q.date) FROM PriceRecord q WHERE q.mandiId = p.mandiId AND q.commodity = p.commodity AND q.variety = p.variety)")
+    @Query("SELECT p.* FROM PriceRecord p INNER JOIN (SELECT mandiId, commodity, variety, MAX(date) AS latest FROM PriceRecord WHERE mandiId IN (:mandiIds) GROUP BY mandiId, commodity, variety) r ON p.mandiId = r.mandiId AND p.commodity = r.commodity AND p.variety = r.variety AND p.date = r.latest")
     suspend fun latestPricesAtMandis(mandiIds: List<Long>): List<PriceRecord>
 
     @Query("SELECT commodity, SUM(arrivals) AS total FROM PriceRecord GROUP BY commodity")
@@ -62,7 +65,7 @@ interface CropDao {
     @Query("SELECT DISTINCT commodity FROM PriceRecord ORDER BY commodity")
     suspend fun commodities(): List<String>
 
-    @Query("SELECT DISTINCT p.market FROM PriceRecord p INNER JOIN Mandi m ON m.id = p.mandiId WHERE p.commodity = :commodity AND m.state = 'Karnataka' AND p.date = (SELECT MAX(q.date) FROM PriceRecord q WHERE q.commodity = p.commodity) ORDER BY p.market")
+    @Query("SELECT DISTINCT p.market FROM PriceRecord p INNER JOIN Mandi m ON m.id = p.mandiId WHERE p.commodity = :commodity AND m.state = 'Karnataka' ORDER BY p.market")
     suspend fun latestMarketsForCommodity(commodity: String): List<String>
 
     @Query("SELECT * FROM Mandi ORDER BY name")
@@ -77,6 +80,9 @@ interface CropDao {
     @Query("SELECT m.id AS mandiId, m.name AS name, MAX(p.date) AS latestDate FROM Mandi m INNER JOIN PriceRecord p ON p.mandiId = m.id WHERE m.district = :district GROUP BY m.id, m.name ORDER BY m.name")
     suspend fun mandisWithLatestDate(district: String): List<MandiLatestReport>
 
+    @Query("UPDATE Mandi SET lat = :lat, lng = :lng, geoConfidence = :geoConfidence WHERE name = :market AND district = :district AND state = 'Karnataka'")
+    suspend fun updateMandiCoordinates(market: String, district: String, lat: Double, lng: Double, geoConfidence: String)
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun addMandi(mandi: Mandi): Long
 
@@ -89,6 +95,9 @@ interface CropDao {
     @Query("DELETE FROM PriceRecord")
     suspend fun clearPrices()
 
+    @Query("DELETE FROM PriceRecord WHERE grade = '' AND EXISTS (SELECT 1 FROM PriceRecord rated WHERE rated.market = PriceRecord.market AND rated.commodity = PriceRecord.commodity AND rated.variety = PriceRecord.variety AND rated.date = PriceRecord.date AND rated.grade != '')")
+    suspend fun deleteBlankGradeDuplicates()
+
     @Query("DELETE FROM Mandi")
     suspend fun clearMandis()
 }
@@ -100,7 +109,7 @@ data class CropArrivals(
     @ColumnInfo(name = "total") val total: Double
 )
 
-@Database(entities = [Mandi::class, PriceRecord::class], version = 8, exportSchema = true)
+@Database(entities = [Mandi::class, PriceRecord::class], version = 10, exportSchema = true)
 abstract class CropDatabase : RoomDatabase() {
     abstract fun dao(): CropDao
 
@@ -112,7 +121,7 @@ abstract class CropDatabase : RoomDatabase() {
                 context.applicationContext,
                 CropDatabase::class.java,
                 "crop-compass.db"
-            ).addMigrations(MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8).fallbackToDestructiveMigration().build().also { instance = it }
+            ).addMigrations(MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10).fallbackToDestructiveMigration().build().also { instance = it }
         }
 
         private val MIGRATION_3_4 = object : Migration(3, 4) {
@@ -149,6 +158,26 @@ abstract class CropDatabase : RoomDatabase() {
         private val MIGRATION_7_8 = object : Migration(7, 8) {
             override fun migrate(database: SupportSQLiteDatabase) {
                 database.execSQL("CREATE INDEX IF NOT EXISTS index_PriceRecord_mandiId_commodity_variety_date ON PriceRecord (mandiId, commodity, variety, date)")
+            }
+        }
+
+        private val MIGRATION_8_9 = object : Migration(8, 9) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL("ALTER TABLE PriceRecord ADD COLUMN grade TEXT NOT NULL DEFAULT ''")
+                database.execSQL("DROP INDEX IF EXISTS index_PriceRecord_commodity_mandiId_variety_date")
+                database.execSQL("DROP INDEX IF EXISTS index_PriceRecord_mandiId_commodity_variety_date")
+                database.execSQL("DROP INDEX IF EXISTS index_PriceRecord_market_commodity_variety_date")
+                database.execSQL("CREATE INDEX IF NOT EXISTS index_PriceRecord_commodity_mandiId_variety_grade_date ON PriceRecord (commodity, mandiId, variety, grade, date)")
+                database.execSQL("CREATE INDEX IF NOT EXISTS index_PriceRecord_mandiId_commodity_variety_grade_date ON PriceRecord (mandiId, commodity, variety, grade, date)")
+                database.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_PriceRecord_market_commodity_variety_grade_date ON PriceRecord (market, commodity, variety, grade, date)")
+            }
+        }
+
+        private val MIGRATION_9_10 = object : Migration(9, 10) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL("ALTER TABLE Mandi ADD COLUMN lat REAL")
+                database.execSQL("ALTER TABLE Mandi ADD COLUMN lng REAL")
+                database.execSQL("ALTER TABLE Mandi ADD COLUMN geoConfidence TEXT NOT NULL DEFAULT 'NONE'")
             }
         }
     }

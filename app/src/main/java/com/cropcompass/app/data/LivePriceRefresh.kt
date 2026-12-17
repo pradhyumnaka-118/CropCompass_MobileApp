@@ -105,6 +105,7 @@ object LivePriceRefresh {
                     market = market,
                     commodity = item.string("commodity").trim(),
                     variety = item.string("variety").trim(),
+                    grade = item.string("grade").trim(),
                     date = date,
                     min = item.number("min_price"),
                     modal = item.number("modal_price"),

@@ -24,5 +24,4 @@ backend/.jwt-secret
 backend/.env
 
 # Generated local artifacts
-/CropCompass-debug.apk
 tools/geocode_cache.json

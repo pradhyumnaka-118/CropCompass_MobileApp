@@ -38,6 +38,7 @@ import com.cropcompass.app.data.db.CropDao
 import com.cropcompass.app.data.db.PriceRecord
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.text.NumberFormat
@@ -71,15 +72,20 @@ class CompareDatesScreen(
     private var requestedA: String? = null
     private var requestedB: String? = null
     private var variety: String? = null
+    private var grade: String? = null
     private var availableDates: List<String> = emptyList()
     private var availableMandis: List<String> = emptyList()
+    private var availableGrades: List<String> = emptyList()
     private var suppressSelection = true
     private var initialDatePickersPending = true
     private var openDateBAfterDateA = false
+    private var loadJob: Job? = null
     private lateinit var commoditySpinner: Spinner
     private lateinit var marketSpinner: Spinner
     private lateinit var varietySpinner: Spinner
     private lateinit var varietyLabel: TextView
+    private lateinit var gradeSpinner: Spinner
+    private lateinit var gradeLabel: TextView
     private lateinit var dateAButton: MaterialButton
     private lateinit var dateBButton: MaterialButton
     private lateinit var searchButton: MaterialButton
@@ -98,11 +104,15 @@ class CompareDatesScreen(
         labeled("Commodity")
         commoditySpinner = spinner().also { body.addView(it, match()) }
         labeled("Mandi")
-        marketSpinner = spinner().also { body.addView(it, match()) }
+        marketSpinner = spinner().apply { contentDescription = "Mandi selector" }.also { body.addView(it, match()) }
         varietyLabel = labeled("Variety")
         varietySpinner = spinner().also { body.addView(it, match()) }
         varietyLabel.visibility = View.GONE
         varietySpinner.visibility = View.GONE
+        gradeLabel = labeled("Grade")
+        gradeSpinner = spinner().also { body.addView(it, match()) }
+        gradeLabel.visibility = View.GONE
+        gradeSpinner.visibility = View.GONE
 
         val dateRow = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -157,7 +167,8 @@ class CompareDatesScreen(
 
     private fun loadSelectors() {
         setLoading(true)
-        scope.launch {
+        loadJob?.cancel()
+        loadJob = scope.launch {
             try {
                 val (crops, mandis) = withContext(Dispatchers.IO) {
                     CropCommodityFilter.crops(dao.commodities()) to dao.mandis().filter { it.state == "Karnataka" }
@@ -175,6 +186,7 @@ class CompareDatesScreen(
 
                 val savedMarket = initialMarket
                     ?: prefs.getString("mandi", null)
+                    ?: prefs.getString("compare-mandi", null)
                     ?: prefs.getString("market", null)
                 val savedDistrict = prefs.getString("district", null)
                 val districtMarket = mandis.firstOrNull { it.district.equals(savedDistrict, true) }?.name
@@ -182,15 +194,19 @@ class CompareDatesScreen(
                 updateMandiOptions(defaultMarket)
 
                 commoditySpinner.onItemSelectedListener = selectionListener { index ->
-                    if (!suppressSelection) {
+                    if (!suppressSelection && commodity != crops[index]) {
                         commodity = crops[index]
                         selectedA = null
                         selectedB = null
                         requestedA = null
                         requestedB = null
                         variety = null
+                        grade = null
+                        gradeLabel.visibility = View.GONE
+                        gradeSpinner.visibility = View.GONE
                         clearResultsForSearch()
-                        scope.launch {
+                        loadJob?.cancel()
+                        loadJob = scope.launch {
                             updateMandiOptions(market)
                             refreshAvailability()
                         }
@@ -201,12 +217,15 @@ class CompareDatesScreen(
                         val selectedMarket = availableMandis[index].takeUnless { it == allOption }
                         if (market == selectedMarket) return@selectionListener
                         market = selectedMarket
-                        prefs.edit().putString("mandi", market ?: allOption).apply()
+                        prefs.edit().putString("compare-mandi", market ?: allOption).apply()
                         selectedA = null
                         selectedB = null
                         requestedA = null
                         requestedB = null
                         variety = null
+                        grade = null
+                        gradeLabel.visibility = View.GONE
+                        gradeSpinner.visibility = View.GONE
                         clearResultsForSearch()
                         refreshAvailability()
                     }
@@ -224,7 +243,8 @@ class CompareDatesScreen(
 
     private fun refreshAvailability() {
         setLoading(true)
-        scope.launch {
+        loadJob?.cancel()
+        loadJob = scope.launch {
             try {
                 val selection = withContext(Dispatchers.IO) {
                     dao.datesForSelection(commodity, market) to dao.comparisonHistory(commodity, market)
@@ -265,7 +285,8 @@ class CompareDatesScreen(
         val dateA = selectedA ?: return
         val dateB = selectedB ?: return
         setLoading(true)
-        scope.launch {
+        loadJob?.cancel()
+        loadJob = scope.launch {
             try {
                 val (commonVarieties, history) = withContext(Dispatchers.IO) {
                     val a = dao.pricesAt(commodity, dateA, market)
@@ -292,7 +313,7 @@ class CompareDatesScreen(
                         clearResultsForSearch()
                     }
                 } else null
-                renderComparison()
+                refreshGradeSelection()
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
@@ -302,36 +323,83 @@ class CompareDatesScreen(
         }
     }
 
+    private fun refreshGradeSelection() {
+        val dateA = selectedA ?: return
+        val dateB = selectedB ?: return
+        val selectedVariety = variety ?: return
+        setLoading(true)
+        loadJob?.cancel()
+        loadJob = scope.launch {
+            try {
+                val (grades, history) = withContext(Dispatchers.IO) {
+                    val a = dao.pricesAt(commodity, dateA, market)
+                    val b = dao.pricesAt(commodity, dateB, market)
+                    gradesWithReportsOnBothDates(a, b, selectedVariety) to dao.comparisonHistory(commodity, market)
+                }
+                if (grades.isEmpty()) {
+                    grade = null
+                    setLoading(false)
+                    showEmpty("No same-grade report exists for $selectedVariety on both selected dates.")
+                    return@launch
+                }
+                availableGrades = grades
+                val selectedIndex = grades.indexOf(grade).takeIf { it >= 0 }
+                    ?: grades.indexOf(mostReportedGrade(history, grades, selectedVariety)).takeIf { it >= 0 }
+                    ?: 0
+                grade = grades[selectedIndex]
+                gradeSpinner.adapter = adapter(grades.map(::displayGrade))
+                gradeSpinner.setSelection(selectedIndex, false)
+                gradeLabel.visibility = if (grades.size > 1) View.VISIBLE else View.GONE
+                gradeSpinner.visibility = if (grades.size > 1) View.VISIBLE else View.GONE
+                gradeSpinner.onItemSelectedListener = if (grades.size > 1) selectionListener { index ->
+                    val selected = availableGrades[index]
+                    if (!suppressSelection && grade != selected) {
+                        grade = selected
+                        clearResultsForSearch()
+                    }
+                } else null
+                renderComparison()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                setLoading(false)
+                showError("Could not load grades for these reports.")
+            }
+        }
+    }
+
     private fun renderComparison() {
         val dateA = selectedA ?: return
         val dateB = selectedB ?: return
         setLoading(true)
-        scope.launch {
+        loadJob?.cancel()
+        loadJob = scope.launch {
             try {
                 val loaded = withContext(Dispatchers.IO) {
                     val rawA = dao.pricesAt(commodity, dateA, market)
                     val rawB = dao.pricesAt(commodity, dateB, market)
-                    val recordsA = if (market == null) aggregateMarketRecords(rawA.filter { it.variety == variety }) else rawA.filter { it.variety == variety }
-                    val recordsB = if (market == null) aggregateMarketRecords(rawB.filter { it.variety == variety }) else rawB.filter { it.variety == variety }
+                    val recordsA = if (market == null) aggregateMarketRecords(rawA.filter { it.variety == variety && it.grade == grade }) else rawA.filter { it.variety == variety && it.grade == grade }
+                    val recordsB = if (market == null) aggregateMarketRecords(rawB.filter { it.variety == variety && it.grade == grade }) else rawB.filter { it.variety == variety && it.grade == grade }
                     val ranking = if (market == null) rankMarketMoves(recordsA, recordsB) else GainerLoserRanking(emptyList(), emptyList())
                     val focusMove = if (market == null) {
                         ranking.gainers.firstOrNull() ?: ranking.losers.firstOrNull()
                             ?: recordsB.firstNotNullOfOrNull { later ->
-                                recordsA.firstOrNull { it.market == later.market && it.variety == later.variety && it.priceUnit == later.priceUnit }
-                                    ?.let { earlier -> MarketMove(later.market, later.variety, later.priceUnit, earlier.modal, later.modal, priceChange(earlier.modal, later.modal)) }
+                                recordsA.firstOrNull { it.market == later.market && it.variety == later.variety && it.grade == later.grade && it.priceUnit == later.priceUnit }
+                                    ?.let { earlier -> MarketMove(later.market, later.variety, later.grade, later.priceUnit, earlier.modal, later.modal, priceChange(earlier.modal, later.modal)) }
                             }
                     } else null
                     val focusMarket = market ?: focusMove?.market
                     val focusVariety = if (market == null) focusMove?.variety else variety
+                    val focusGrade = if (market == null) focusMove?.grade else grade
                     val focusUnit = focusMove?.priceUnit
-                    val first = recordsA.firstOrNull { it.market == focusMarket && it.variety == focusVariety && (focusUnit == null || it.priceUnit == focusUnit) }
-                    val second = recordsB.firstOrNull { it.market == focusMarket && it.variety == focusVariety && (focusUnit == null || it.priceUnit == focusUnit) }
+                    val first = recordsA.firstOrNull { it.market == focusMarket && it.variety == focusVariety && it.grade == focusGrade && (focusUnit == null || it.priceUnit == focusUnit) }
+                    val second = recordsB.firstOrNull { it.market == focusMarket && it.variety == focusVariety && it.grade == focusGrade && (focusUnit == null || it.priceUnit == focusUnit) }
                     val start = minOf(dateA, dateB)
                     val end = maxOf(dateA, dateB)
                     val period = if (focusMarket == null) emptyList() else aggregateMarketRecords(dao.pricesBetween(commodity, start, end, focusMarket)
-                        .filter { it.variety == focusVariety && (focusUnit == null || it.priceUnit == focusUnit) })
+                        .filter { it.variety == focusVariety && it.grade == focusGrade && (focusUnit == null || it.priceUnit == focusUnit) })
                     val allMandis = if (market == null) dao.mandis().associateBy { it.name } else emptyMap()
-                    ComparisonData(first, second, focusMarket, focusVariety, period, ranking, allMandis, recordsA, recordsB)
+                    ComparisonData(first, second, focusMarket, focusVariety, focusGrade, period, ranking, allMandis, recordsA, recordsB)
                 }
                 setLoading(false)
                 hideMessages()
@@ -340,13 +408,14 @@ class CompareDatesScreen(
                     showEmpty("No same-market variety has reports on both selected dates. Available reports span ${displayDate(availableDates.first())}–${displayDate(availableDates.last())}; choose another date pair.")
                     return@launch
                 }
-                val moveTitle = if (market == null) "Karnataka comparison · ${loaded.focusMarket} · ${loaded.focusVariety}" else "${loaded.focusMarket} · ${loaded.focusVariety}"
+                val gradeText = displayGrade(loaded.focusGrade.orEmpty())
+                val moveTitle = if (market == null) "Karnataka comparison · ${loaded.focusMarket} · ${loaded.focusVariety} · Grade: $gradeText" else "${loaded.focusMarket} · ${loaded.focusVariety} · Grade: $gradeText"
                 text(results, moveTitle, 15, true)
-                comparisonCard(loaded.first!!, "Date A · ${loaded.focusMarket} · ${loaded.focusVariety}")
-                comparisonCard(loaded.second!!, "Date B · ${loaded.focusMarket} · ${loaded.focusVariety}")
+                comparisonCard(loaded.first!!, "Date A · ${loaded.focusMarket} · ${loaded.focusVariety} · Grade: $gradeText")
+                comparisonCard(loaded.second!!, "Date B · ${loaded.focusMarket} · ${loaded.focusVariety} · Grade: $gradeText")
                 val change = priceChange(loaded.first!!.modal, loaded.second!!.modal)
                 showChange(change, loaded.focusMarket.orEmpty(), dateA, dateB)
-                text(results, "Min, modal and max are reported market prices in ₹ per ${unitLabel(loaded.first!!.priceUnit)}.", 12, false)
+                text(results, "Modal price is the headline; min and max are reported secondary values in ₹ per ${unitLabel(loaded.first!!.priceUnit)}.", 12, false)
                 text(results, "Price range · ₹ per ${unitLabel(loaded.first!!.priceUnit)}", 15, true)
                 addGroupedBarChart(loaded.first!!, loaded.second!!)
                 text(results, "Reported modal price · gaps are left open", 15, true)
@@ -428,7 +497,7 @@ class CompareDatesScreen(
         marketSpinner.adapter = adapter(availableMandis)
         marketSpinner.setSelection(index, false)
         market = availableMandis[index].takeUnless { it == allOption }
-        prefs.edit().putString("mandi", market ?: allOption).apply()
+        prefs.edit().putString("compare-mandi", market ?: allOption).apply()
         suppressSelection = false
     }
 
@@ -450,7 +519,13 @@ class CompareDatesScreen(
         if (requested != null && actual != null && requested != actual) "Showing ${displayDate(actual)} (no report on ${displayDate(requested)})" else null
 
     private fun comparisonCard(record: PriceRecord, title: String) {
-        card(results, title, "Min ₹${record.min.toInt()}   ·   Modal ₹${record.modal.toInt()}   ·   Max ₹${record.max.toInt()}", "${displayDate(record.date)} · ₹ per ${unitLabel(record.priceUnit)}")
+        card(
+            results,
+            title,
+            "₹${format(record.modal)} / ${unitLabel(record.priceUnit)}",
+            "Min ₹${format(record.min)} · Max ₹${format(record.max)} · ${displayDate(record.date)}"
+        )
+        unusualRangeNote(record)?.let { text(results, it, 12, false) }
     }
 
     private fun showChange(change: PriceChange, market: String, dateA: String, dateB: String) {
@@ -583,7 +658,7 @@ class CompareDatesScreen(
             return
         }
         val chart = HorizontalBarChart(context)
-        val labels = moves.map { "${it.market} · ${it.variety}" }
+        val labels = moves.map { "${it.market} · ${it.variety} · ${displayGrade(it.grade)}" }
         val entries = moves.mapIndexed { index, move -> BarEntry(index.toFloat(), (move.change.percent ?: 0.0).toFloat()) }
         val set = BarDataSet(entries, "% modal-price change").apply {
             colors = moves.map { if (it.change.amount >= 0) green else gold }
@@ -630,7 +705,7 @@ class CompareDatesScreen(
         rows.forEach { (move, isGainer) ->
             val district = mandis[move.market]?.district.orEmpty()
             val arrow = if (isGainer) "↑" else "↓"
-            card(results, "$arrow ${move.market} · ${move.variety}", "${format(move.change.percent ?: 0.0)}% · ₹${format(abs(move.change.amount))}", "$district · tap to view commodity details", if (isGainer) green else gold) {
+            card(results, "$arrow ${move.market} · ${move.variety} · ${displayGrade(move.grade)}", "${format(move.change.percent ?: 0.0)}% · ₹${format(abs(move.change.amount))}", "$district · tap to view commodity details", if (isGainer) green else gold) {
                 openDetail(commodity, move.market)
             }
         }
@@ -648,6 +723,7 @@ class CompareDatesScreen(
     private fun spinner() = Spinner(context)
 
     private fun setLoading(value: Boolean) {
+        searchButton.isEnabled = !value && selectedA != null && selectedB != null
         loading.visibility = if (value) View.VISIBLE else View.GONE
         if (::results.isInitialized) results.visibility = if (value) View.GONE else View.VISIBLE
         hideMessages()
@@ -748,9 +824,10 @@ class CompareDatesScreen(
     private fun dayNumber(date: String): Long = isoToUtcMillis(date) / DAY_MS
     private fun epochDayToIso(day: Long): String = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }.format(Date(day * DAY_MS))
     private fun format(value: Double): String = String.format(Locale.getDefault(), "%.0f", value)
+    private fun displayGrade(grade: String): String = grade.ifBlank { "Not reported" }
 
     private data class ComparisonData(
-        val first: PriceRecord?, val second: PriceRecord?, val focusMarket: String?, val focusVariety: String?,
+        val first: PriceRecord?, val second: PriceRecord?, val focusMarket: String?, val focusVariety: String?, val focusGrade: String?,
         val period: List<PriceRecord>, val ranking: GainerLoserRanking,
         val allMandis: Map<String, com.cropcompass.app.data.db.Mandi>,
         val recordsA: List<PriceRecord>, val recordsB: List<PriceRecord>

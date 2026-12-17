@@ -76,11 +76,15 @@ object AccountApi {
         securePrefs(context).edit().remove("access-token").apply()
     }
 
-    suspend fun signUp(context: Context, request: AccountRequest): AccountUser =
-        authenticate(context, service.signUp(request))
+    suspend fun signUp(context: Context, request: AccountRequest): AccountUser {
+        check(token(context) == null) { "Log out before creating another account." }
+        return authenticate(context, service.signUp(request))
+    }
 
-    suspend fun logIn(context: Context, request: AccountRequest): AccountUser =
-        authenticate(context, service.logIn(request))
+    suspend fun logIn(context: Context, request: AccountRequest): AccountUser {
+        check(token(context) == null) { "Log out before logging in to another account." }
+        return authenticate(context, service.logIn(request))
+    }
 
     suspend fun getProfile(context: Context): AccountUser {
         val response = service.getProfile(bearer(context))

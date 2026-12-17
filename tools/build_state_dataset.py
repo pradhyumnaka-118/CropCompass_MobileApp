@@ -207,6 +207,7 @@ def build_snapshot(state: str) -> dict:
             record = {
                 "commodity": commodity,
                 "variety": (row.get("Variety") if historical else row.get("variety") or "").strip(),
+                "grade": (row.get("Grade") if historical else row.get("grade") or "").strip(),
                 "date": date_value,
                 "market": market,
                 "district": district,
@@ -219,14 +220,14 @@ def build_snapshot(state: str) -> dict:
             }
             if source_id is not None:
                 record["sourceId"] = int(source_id)
-            key = (market.casefold(), commodity.casefold(), record["variety"].casefold(), date_value)
+            key = (market.casefold(), commodity.casefold(), record["variety"].casefold(), record["grade"].casefold(), date_value)
             by_key[key] = record
     records = list(by_key.values())
     if not records:
         raise ValueError(f"No valid price records found for {state}")
     records.sort(key=lambda item: (
         item["district"].casefold(), item["market"].casefold(),
-        item["commodity"].casefold(), item["variety"].casefold(), item["date"]
+        item["commodity"].casefold(), item["variety"].casefold(), item["grade"].casefold(), item["date"]
     ))
     metadata = {
         "_metadata": True,

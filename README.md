@@ -1,5 +1,13 @@
 # Crop Compass
 
+Startup shows preparation progress while offline history loads, with retry on failure. Tab work cancels when its view closes; background refresh keeps the visible screen stable. Crop search waits 250 ms after typing and long other-market lists use **Show more** batches of 20.
+
+Compare filters are stored separately from the profile mandi. Invalid saved market selections from earlier versions are repaired on launch, restoring the Today overview.
+
+Latest-price lookups use grouped report dates; the Prices list also renders 20 cards at a time to keep the initial view small.
+
+Best mandi ranks only exact variety/grade reports from the last seven days. When none exist, it explains the latest available date and displays 8–30-day reports as stale without ranking. Choose a mandi in Profile for a reliable presentation origin; device locations outside the supported Karnataka bounds are rejected. Net means reported sale proceeds minus assumed transport cost, not farming profit.
+
 Crop Compass is an Android app for checking reported mandi prices, comparing prices over time, and personalising crop and market views for a farmer.
 
 ## App flow
@@ -8,17 +16,19 @@ Crop Compass is an Android app for checking reported mandi prices, comparing pri
 2. **Explore markets** opens the main app through an explicit Android Intent.
 3. Four tabs cover the main tasks:
    - **Today:** dated reports from the saved mandi, with the preferred crop first and that mandi's own latest report date. Reports older than 7 days are marked stale with their age; reports older than 30 days are grouped under **Older reports**. If no mandi is saved, the app prompts the farmer to choose one and shows prices from the most recently reporting mandis.
-   - **Find mandi:** search commodities in the Karnataka dataset. The saved preferred crop is prefilled, and its saved mandi is called out in the results when it has a report.
+   - **Find mandi:** search commodities in the Karnataka dataset. The saved preferred crop is prefilled, its saved mandi is called out when it has a report, and **Best mandi for me** compares estimated net income after transport.
    - **Compare dates:** compare reported prices for two dates at a mandi or across Karnataka.
    - **Profile:** choose a data-backed district, a mandi in that district with its latest report date, and a preferred crop from Room. Preferences save locally in guest mode; signed-in preferences also sync to the account service. Name is optional.
 
 Today and Prices provide a **Compare dates** entry point; commodity details open a prefilled comparison. Profile opens **Settings > Data & refresh**.
 
-Compare dates uses only reports stored in Room. It shows min/modal/max prices for both dates, modal-price history without filling missing dates, and (for All Karnataka mandis) the largest percentage gainers and losers. Comparisons match the same mandi, variety, and price unit on both dates. Statewide comparisons first aggregate rows by mandi and variety, and display the variety used. Quick comparisons fall back to the nearest earlier available report when an exact date is missing. Values are reported prices, not live quotes.
+Compare dates uses only reports stored in Room. It shows modal price as the headline, min/max as secondary values, modal-price history without filling missing dates, and (for All Karnataka mandis) the largest percentage gainers and losers. Comparisons match the same mandi, variety, grade, and price unit on both dates. Statewide comparisons first aggregate rows by mandi, variety, and grade, and identify the selected variety/grade. Unusually low min or high max values are flagged. Quick comparisons fall back to the nearest earlier available report when an exact date is missing. Values are reported prices, not live quotes.
 
-## Decision-tool roadmap
+## Decision tool
 
-Crop Compass is being extended toward “where and when should I sell?” The transport-adjusted net-income comparison is planned as `modal price × quantity − estimated road distance × assumed transport rate × quantity`. Modal prices are reported values; road distance and transport rate are estimates/assumptions, so this will be a comparison aid, not a guaranteed payout. The planned sell/hold card will compare a mandi/crop's same-variety modal price with its 30-day average using ±5% bands. A separate 7-day estimate will use recent history and show its mean absolute error; it will be labelled “Estimate, not advice” and withheld until there are at least 14 history days. These features are not implemented in the current Stage 2 build.
+The sell/hold signal and estimate use only the same mandi, commodity, variety, grade, and unit as the current report. They require 14 distinct report dates overall and at least 5 matching reports in the last 30 days. A move greater than 25% from the 30-day average is labelled “Unusual move, check grade or source”. The 7-day estimate and backtest MAE appear only with at least 5 eligible backtest points; the estimate is a moving average and is labelled “Estimate, not advice”.
+
+On **Best mandi for me**, estimated net income is `modal price × quantity − estimated road distance × assumed transport rate × quantity`. A Variety / Grade selector defaults to the exact pair reported by the most mandis for that crop; only exact-pair reports are ranked, and same-variety alternate grades are listed separately. It uses Rs./Quintal modal reports from the last 7 days and Haversine distance × 1.3. Reports 8–30 days old are marked stale; older reports are excluded. Net totals state the selected quintal quantity, and a note gives the transport-rate crossover for the top two markets. The rate defaults to Rs 0.25 per quintal per km and is labelled an assumption. Of 282 market/district pairs, 9 have exact Nominatim market coordinates, 265 use district-centre approximations, and 8 lack coordinates and are omitted. These estimates are comparisons, not guaranteed payouts. The signal appears on commodity detail and as a short phrase on Today cards.
 
 ## Account backend
 
@@ -36,7 +46,7 @@ The Android emulator reaches the host API at `http://10.0.2.2:8000/` by default.
 
 ## Market data
 
-The app bundles Karnataka-only AGMARKNET prices from the India Data Portal current extract and data.gov.in's historical **Variety-wise Daily Market Prices Data of Commodity** resource. The bundle contains 289,649 de-duplicated mandi price records for 154 commodities, dated 27 October 2025 through 14 December 2026. A Room audit after seeding verified 289,649 rows across 414 consecutive statewide report dates and 282 mandis, with no statewide missing report dates and no mandi entries without price rows. The 7-day, 30-day, 6-month, and 1-year chips each resolve to actual paired same-mandi, same-variety reports (the 1-year example is Apple; shorter examples are Alasande Gram). It refreshes from the current data.gov.in mandi price API when online; the bundled and previously fetched Room records remain available offline. The sources may omit mandis or crops that were not reported on a particular date.
+The app bundles Karnataka-only AGMARKNET prices from the India Data Portal current extract and data.gov.in's historical **Variety-wise Daily Market Prices Data of Commodity** resource. The grade-aware bundle contains 289,730 de-duplicated mandi price records for 154 commodities, dated 27 October 2025 through 14 December 2026. The Grade field is preserved where the source supplies it and participates in comparison matching. It refreshes from the current data.gov.in mandi price API when online; bundled and previously fetched Room records remain available offline. Some reports have unusual ranges; result cards flag min below half the modal or max above 1.5 times the modal. Mandi coordinates are Nominatim results or district-centre fallbacks; see [geocode_report.md](tools/geocode_report.md) for coverage and failures. Source coverage varies by crop and mandi.
 
 See [the dataset notes](docs/DATASETS.md) for the sources, license, build command, coverage limits, and searchable names in [data/crop_selection.txt](data/crop_selection.txt). The single state setting is [data/state_config.json](data/state_config.json); the previous nationwide app snapshot is retained in `data/raw/` and excluded from app assets.
 

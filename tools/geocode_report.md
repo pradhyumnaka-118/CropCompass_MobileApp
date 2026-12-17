@@ -1,0 +1,287 @@
+# Mandi geocoding report
+
+- Distinct bundled market/district pairs: **282**
+- Exact coordinates: **9** (includes 0 manual overrides)
+- District-centre fallback: **265**
+- Failed: **8**
+- Provider: OpenStreetMap Nominatim; queries use `market, district, Karnataka, India`.
+- Coordinates outside latitude 11.5–18.5 or longitude 74.0–78.6 were rejected.
+
+## District-level fallbacks
+
+- Badami APMC, Bagalkot
+- Bagalakot APMC, Bagalkot
+- Bagalkot APMC, Bagalkot
+- Bagalkot(Bigali) APMC, Bagalkot
+- Bilagi APMC, Bagalkot
+- Hungund APMC, Bagalkot
+- Jamakhandi APMC, Bagalkot
+- Mahalingapur APMC, Bagalkot
+- Mhalingapur APMC, Bagalkot
+- Mudhol APMC, Bagalkot
+- Badami APMC, Bagalkote
+- Bagalkot APMC, Bagalkote
+- Bilagi APMC, Bagalkote
+- Jamakhandi APMC, Bagalkote
+- Mahalingapur Apmc, Bagalkote
+- Ballari APMC, Ballari
+- SIRGUPPA APMC, Ballari
+- Bangalore APMC, Bangalore
+- Binny Mill (F&V), Bangalore APMC, Bangalore
+- Channapatana APMC, Bangalore
+- Doddaballa Pur APMC, Bangalore
+- Hoskote APMC, Bangalore
+- Ramanagara APMC, Bangalore
+- Athani APMC, Belagavi
+- Bailahongal APMC, Belagavi
+- Belgaum APMC, Belagavi
+- Gokak APMC, Belagavi
+- Kudchi APMC, Belagavi
+- Nandagada APMC, Belagavi
+- Nippani APMC, Belagavi
+- Ramdurga APMC, Belagavi
+- Sankeshwar APMC, Belagavi
+- Soundati APMC, Belagavi
+- Yaragatti  APMC, Belagavi
+- Athani APMC, Belgaum
+- Bailahongal APMC, Belgaum
+- Belgaum APMC, Belgaum
+- Gokak APMC, Belgaum
+- Kudchi APMC, Belgaum
+- Nippani APMC, Belgaum
+- Ramdurga APMC, Belgaum
+- Sankeshwar APMC, Belgaum
+- Soundati APMC, Belgaum
+- Ballari APMC, Bellary
+- Bellary APMC, Bellary
+- H.B. Halli APMC, Bellary
+- Hoovinahadagali APMC, Bellary
+- Hospet APMC, Bellary
+- Kampli APMC, Bellary
+- Kottur APMC, Bellary
+- SIRGUPPA APMC, Bellary
+- Bengaluru APMC, Bengaluru
+- Binny Mill (F&V), Bengaluru APMC, Bengaluru
+- Binny Mill (FF&V) Bengaluru APMC, Bengaluru
+- Doddaballapur APMC, Bengaluru Rural
+- Hoskote APMC, Bengaluru Rural
+- Channapatna APMC, Bengaluru South
+- Kanakapura APMC, Bengaluru South
+- Ramanagara APMC, Bengaluru South
+- Bengaluru APMC, Bengaluru Urban
+- Binny Mill (F&V), Bengaluru Apmc, Bengaluru Urban
+- Aurad APMC, Bidar
+- Basava Kalayana APMC, Bidar
+- Bhalki APMC, Bidar
+- Bidar APMC, Bidar
+- Humanabad APMC, Bidar
+- Bijapur APMC, Bijapur
+- Sindagi APMC, Bijapur
+- Sindagi(Indi) APMC, Bijapur
+- Talikot APMC, Bijapur
+- Chamarajanagar APMC, Chamarajanagar
+- Hanuru APMC, Chamarajanagar
+- Kollegal APMC, Chamarajanagar
+- Chamaraj Nagar APMC, Chamrajnagar
+- Gundlupet APMC, Chamrajnagar
+- Kollegal APMC, Chamrajnagar
+- Bagepalli APMC, Chikkaballapur
+- Chickkaballapura APMC, Chikkaballapur
+- Chintamani APMC, Chikkaballapur
+- Gauribidanur APMC, Chikkaballapur
+- Bagepalli APMC, Chikkaballapura
+- Chickkaballapura APMC, Chikkaballapura
+- Chintamani APMC, Chikkaballapura
+- Gauribidanur APMC, Chikkaballapura
+- Chikkamagaluru APMC, Chikkamagaluru
+- Kadur APMC, Chikkamagaluru
+- Koppa APMC, Chikkamagaluru
+- Mudigere APMC, Chikkamagaluru
+- Tarikere APMC, Chikkamagaluru
+- Chikkamagalore APMC, Chikmagalur
+- Kadur APMC, Chikmagalur
+- Koppa APMC, Chikmagalur
+- Moodigere APMC, Chikmagalur
+- Tarikere APMC, Chikmagalur
+- Challakere APMC, Chitradurga
+- Chitradurga APMC, Chitradurga
+- Hiriyur APMC, Chitradurga
+- Holalkere APMC, Chitradurga
+- Hosadurga APMC, Chitradurga
+- Rampura APMC, Chitradurga
+- Bantwala APMC, Dakshina Kannada
+- Belthangdi APMC, Dakshina Kannada
+- Mangaluru APMC, Dakshina Kannada
+- Puttur APMC, Dakshina Kannada
+- Sulya APMC, Dakshina Kannada
+- Channagiri APMC, Davanagere
+- Harappana Halli Apmc, Davanagere
+- Harihara APMC, Davanagere
+- Honnali APMC, Davanagere
+- Jagalur APMC, Davanagere
+- Channagiri APMC, Davangere
+- Harappana Halli APMC, Davangere
+- HarappanaHalli APMC, Davangere
+- Harihara APMC, Davangere
+- Honnali APMC, Davangere
+- Jagalur APMC, Davangere
+- Annigeri APMC, Dharwad
+- APMC Kundagol, Dharwad
+- Dharwar APMC, Dharwad
+- Hubli (Amaragol) APMC, Dharwad
+- Kalagategi APMC, Dharwad
+- Kalaghatagi APMC, Dharwad
+- Gadag APMC, Gadag
+- Laxmeshwar APMC, Gadag
+- Mundaragi APMC, Gadag
+- Nargunda APMC, Gadag
+- Rona APMC, Gadag
+- Arakalgud APMC, Hassan
+- Arasikere APMC, Hassan
+- Belur APMC, Hassan
+- Channarayapatna APMC, Hassan
+- Hassan APMC, Hassan
+- Holenarsipura APMC, Hassan
+- Sakaleshpura APMC, Hassan
+- Byadagi APMC, Haveri
+- Hanagal APMC, Haveri
+- Haveri APMC, Haveri
+- Hirekerur APMC, Haveri
+- Ranebennur APMC, Haveri
+- Savanur APMC, Haveri
+- Shiggauv APMC, Haveri
+- Shiggoan APMC, Haveri
+- Afzalpur Apmc, Kalaburagi
+- Afzalpur APMC, Kalaburagi
+- Alanda APMC, Kalaburagi
+- Chincholi APMC, Kalaburagi
+- Chittapur APMC, Kalaburagi
+- Jevargi APMC, Kalaburagi
+- Alanda APMC, Kalburgi
+- Chincholi APMC, Kalburgi
+- Chittapur APMC, Kalburgi
+- Kalburgi  (Jevargi) APMC, Kalburgi
+- Kalburgi (Afzalpur) APMC, Kalburgi
+- Kalburgi APMC, Kalburgi
+- APMC Somavarpet Head Quarter Kushalnagar, Kodagu
+- Gonikappal APMC, Kodagu
+- Madikeri APMC, Kodagu
+- Somvarpet APMC, Kodagu
+- Bangarpet APMC, Kolar
+- Bhagepalli APMC, Kolar
+- Chickkaballapura APMC, Kolar
+- Chintamani APMC, Kolar
+- Gowribidanoor APMC, Kolar
+- Kolar APMC, Kolar
+- Malur APMC, Kolar
+- Mulabagilu APMC, Kolar
+- Mulbagal APMC, Kolar
+- Srinivasapur APMC, Kolar
+- Gangavathi APMC, Koppal
+- Gangavathi(Karatagi) APMC, Koppal
+- Kanakagiri APMC, Koppal
+- Karatagi APMC, Koppal
+- Koppal APMC, Koppal
+- Kustagi APMC, Koppal
+- Yalburga APMC, Koppal
+- Gonikappal APMC, Madikeri(Kodagu)
+- Somvarpet APMC, Madikeri(Kodagu)
+- K.R. Pet APMC, Mandya
+- Maddur APMC, Mandya
+- Malavalli APMC, Mandya
+- Mandya APMC, Mandya
+- Nagamangala APMC, Mandya
+- Pandavapura APMC, Mandya
+- Srirangapattana APMC, Mandya
+- Hunsur APMC, Mysore
+- K.R.Nagar APMC, Mysore
+- Mysore (Bandipalya) APMC, Mysore
+- Nanjangud APMC, Mysore
+- Piriya Pattana APMC, Mysore
+- Santhesargur APMC, Mysore
+- T. Narasipura APMC, Mysore
+- Hunsur APMC, Mysuru
+- K.R.Nagar APMC, Mysuru
+- Mysuru APMC, Mysuru
+- Nanjangud APMC, Mysuru
+- Periyapatna APMC, Mysuru
+- Santhesargur APMC, Mysuru
+- T. Narasipura APMC, Mysuru
+- Yarahalli APMC, Mysuru
+- Devadurga APMC, Raichur
+- Lingasugur APMC, Raichur
+- Manvi APMC, Raichur
+- Maski APMC, Raichur
+- Raichur APMC, Raichur
+- Sindhanur APMC, Raichur
+- Bhadravathi APMC, Shimoga
+- Sagar APMC, Shimoga
+- Sagar(Hosanagara) APMC, Shimoga
+- Shikaripura APMC, Shimoga
+- Shimoga APMC, Shimoga
+- Sorabha APMC, Shimoga
+- APMC THIRTHAHALLI, Shivamogga
+- Bhadravathi APMC, Shivamogga
+- Hosanagara APMC, Shivamogga
+- Sagar APMC, Shivamogga
+- Shikaripura APMC, Shivamogga
+- Shimoga APMC, Shivamogga
+- Shimoga(Theertahalli) Apmc, Shivamogga
+- Shimoga(Theertahalli) APMC, Shivamogga
+- Sorabha APMC, Shivamogga
+- Gubbi APMC, Tumakuru
+- Huliyar APMC, Tumakuru
+- Kunigal APMC, Tumakuru
+- Madhugiri APMC, Tumakuru
+- Pavagada Apmc, Tumakuru
+- Sira APMC, Tumakuru
+- Tiptur APMC, Tumakuru
+- Tumakuru APMC, Tumakuru
+- Turvekere APMC, Tumakuru
+- Gubbi APMC, Tumkur
+- Huliyar APMC, Tumkur
+- Kunigal APMC, Tumkur
+- Madhugiri APMC, Tumkur
+- Sira APMC, Tumkur
+- Tiptur APMC, Tumkur
+- Tumkur APMC, Tumkur
+- Turvekere APMC, Tumkur
+- Karkala APMC, Udupi
+- Kundapura APMC, Udupi
+- Udupi APMC, Udupi
+- Haliyala APMC, Uttara Kannada
+- Karwar APMC, Uttara Kannada
+- Kumta APMC, Uttara Kannada
+- Mundgod APMC, Uttara Kannada
+- Siddapur APMC, Uttara Kannada
+- Sirsi APMC, Uttara Kannada
+- Yellapur APMC, Uttara Kannada
+- H.B. Halli APMC, Vijayanagara
+- Hoovinahadagali APMC, Vijayanagara
+- Hospet APMC, Vijayanagara
+- Kottur APMC, Vijayanagara
+- Kudligi APMC, Vijayanagara
+- Sandur APMC, Vijayanagara
+- Sandur Apmc, Vijayanagara
+- Indi APMC, Vijayapura
+- Sindagi APMC, Vijayapura
+- Talikot APMC, Vijayapura
+- Vijayapura APMC, Vijayapura
+- Shahapur APMC, Yadgir
+- Shorapur APMC, Yadgir
+- Shorapur Apmc, Yadgir
+- Yadgir APMC, Yadgir
+- Shahapur APMC, Yadgiri
+- Shorapur APMC, Yadgiri
+- Yadgir APMC, Yadgiri
+
+## Failed pairs
+
+- Karwar APMC, Karwar(Uttar Kannad)
+- Kumta APMC, Karwar(Uttar Kannad)
+- Mundgod APMC, Karwar(Uttar Kannad)
+- Sirsi APMC, Karwar(Uttar Kannad)
+- Bantwala APMC, Mangalore(Dakshin Kannad)
+- Belthangdi APMC, Mangalore(Dakshin Kannad)
+- Mangalore APMC, Mangalore(Dakshin Kannad)
+- Sulya APMC, Mangalore(Dakshin Kannad)

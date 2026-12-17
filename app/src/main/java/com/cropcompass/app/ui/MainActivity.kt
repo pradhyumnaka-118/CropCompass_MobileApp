@@ -1,13 +1,25 @@
 package com.cropcompass.app.ui
 
+import android.Manifest
+import android.annotation.SuppressLint
+import android.content.pm.PackageManager
+import android.location.Location
+import android.location.LocationListener
+import android.location.LocationManager
 import android.os.Bundle
+import android.os.Looper
 import android.text.Editable
 import android.text.TextWatcher
 import android.widget.*
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.LifecycleCoroutineScope
+import androidx.room.withTransaction
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import com.cropcompass.app.R
 import com.cropcompass.app.data.db.CropDatabase
 import com.cropcompass.app.data.db.Mandi
@@ -20,6 +32,7 @@ import com.cropcompass.app.databinding.ActivityMainBinding
 import com.google.android.material.card.MaterialCardView
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -43,12 +56,29 @@ class MainActivity : AppCompatActivity() {
     private var comparePrefillMarket: String? = null
     private var detailCommodity = ""
     private var detailMarket = ""
-    private val datasetVersion = 4
+    private var transportCommodity = ""
+    private var currentLocationOrigin: GeoPoint? = null
+    private var originStatusView: TextView? = null
+    private var locationJob: Job? = null
+    private val datasetVersion = 5
+    private var dataReady = false
+    private var setupError = false
+    private var setupJob: Job? = null
+    private lateinit var pageScope: LifecycleCoroutineScope
+    private var activeBody: LinearLayout? = null
+    private val pageErrors = CoroutineExceptionHandler { _, error ->
+        android.util.Log.e("CropCompass", "Screen loading failed", error)
+        activeBody?.let { body ->
+            empty(body, "This screen could not finish loading. Cached data is retained.")
+            button(body, "Retry") { showTab(currentPage) }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        pageScope = lifecycleScope
         binding.bottomNav.setOnItemSelectedListener { item ->
             selectedTab = when (item.itemId) {
                 R.id.nav_best -> "best"
@@ -59,7 +89,14 @@ class MainActivity : AppCompatActivity() {
             showTab()
             true
         }
-        lifecycleScope.launch {
+        showTab()
+        prepareData()
+    }
+
+    private fun prepareData() {
+        if (setupJob?.isActive == true) return
+        setupError = false
+        setupJob = lifecycleScope.launch {
             runCatching {
                 datasetState = readBundledState()
                 val hasOtherStateRows = dao.mandis().any { it.state != datasetState }
@@ -68,20 +105,31 @@ class MainActivity : AppCompatActivity() {
                     seedBundledSnapshot(clearExisting = hasOtherStateRows)
                     prefs.edit().putInt("dataset-version", datasetVersion).apply()
                 }
+                loadBundledMandiCoordinates()
                 latestReportDate = dao.latestDate().orEmpty()
+                val savedMandi = prefs.getString("mandi", null)
+                if (!savedMandi.isNullOrBlank() && dao.mandis().none {
+                    it.name == savedMandi && it.district.equals(prefs.getString("district", null), true)
+                }) {
+                    prefs.edit().remove("mandi").apply()
+                }
                 PriceRefreshSchedule.ensure(this@MainActivity)
             }.onFailure {
+                if (it is CancellationException) throw it
+                setupError = true
                 android.util.Log.e("CropCompass", "Bundled data setup failed", it)
                 Toast.makeText(this@MainActivity, "Bundled market data could not be loaded.", Toast.LENGTH_LONG).show()
             }
-            showTab()
-            if (System.currentTimeMillis() - LivePriceRefresh.lastRefreshed(this@MainActivity) >= 12 * 60 * 60 * 1000L) {
+            dataReady = !setupError
+            showTab(currentPage)
+            if (dataReady && System.currentTimeMillis() - LivePriceRefresh.lastRefreshed(this@MainActivity) >= 12 * 60 * 60 * 1000L) {
                 lifecycleScope.launch { refreshLivePrices(showMessage = false) }
             }
         }
     }
 
     private fun showTab(pageOverride: String? = null) {
+        locationJob?.cancel()
         val page = when (selectedTab) {
             "best" -> "best"
             "compare" -> "compare"
@@ -89,14 +137,30 @@ class MainActivity : AppCompatActivity() {
             else -> "today"
         }
         currentPage = pageOverride ?: page
+        android.util.Log.d("CropCompassNavigation", "Opening $currentPage")
         supportFragmentManager.beginTransaction()
             .replace(binding.content.id, MainTabFragment.newInstance(currentPage))
             .commit()
     }
 
-    internal fun renderTab(tab: String, body: LinearLayout, swipe: SwipeRefreshLayout? = null) {
+    internal fun renderTab(tab: String, body: LinearLayout, swipe: SwipeRefreshLayout? = null, scope: LifecycleCoroutineScope) {
+        pageScope = scope
+        activeBody = body
+        if (!dataReady) {
+            heading(body, "Crop Compass")
+            if (setupError) {
+                empty(body, "Market data could not be prepared. Your saved profile is retained. Please retry.")
+                button(body, "Retry loading prices") { prepareData(); showTab(currentPage) }
+            } else {
+                text(body, "Preparing your market prices…", 16, true)
+                text(body, "First launch imports offline history. Please keep the app open; later launches use cached data.", 14, false)
+                body.addView(ProgressBar(this))
+            }
+            return
+        }
         when (tab) {
             "best" -> bestMandi(body)
+            "transport" -> bestMandiResults(body)
             "compare" -> compareDates(body)
             "detail" -> commodityDetail(body)
             "profile" -> profile(body)
@@ -123,7 +187,14 @@ class MainActivity : AppCompatActivity() {
         text(body, "A quick look at the latest listed mandi prices cached on this device.", 14, false)
         button(body, "Open prices list") { showTab("prices") }
         button(body, "Compare dates") { openCompareDates() }
-        lifecycleScope.launch {
+        val loadingPrices = TextView(this).apply {
+            text = "Loading cached reports…"
+            textSize = 14f
+            setTextColor(getColor(R.color.muted))
+            setPadding(0, 8.dp, 0, 8.dp)
+        }
+        body.addView(loadingPrices, match())
+        pageScope.launch(pageErrors) {
             val markets = dao.mandis().associateBy { it.id }
             val selectedMarket = if (savedMandi != null) {
                 markets.values.firstOrNull { it.name == savedMandi && it.district.equals(savedDistrict, true) }
@@ -143,6 +214,7 @@ class MainActivity : AppCompatActivity() {
             val latest = rows.filter { it.commodity in cropNames }.groupBy { it.commodity }.values.mapNotNull { reports ->
                 reports.maxWithOrNull(compareBy<PriceRecord> { it.date }.thenBy { it.modal })
             }
+            body.removeView(loadingPrices)
             if (latest.isEmpty()) {
                 empty(body, "Prices are not available yet.")
                 return@launch
@@ -155,25 +227,27 @@ class MainActivity : AppCompatActivity() {
             val now = System.currentTimeMillis()
             val recentReports = featured.filter { ReportAge.days(it.date, now) <= 30 }
             val olderReports = featured.filter { ReportAge.days(it.date, now) > 30 }
-            fun showPrice(row: PriceRecord, stale: Boolean) {
+            suspend fun showPrice(row: PriceRecord, stale: Boolean) {
                 val mandi = markets[row.mandiId]
                 val location = listOfNotNull(mandi?.name, mandi?.district, mandi?.state).joinToString(" · ")
                 val ageLabel = if (stale) " · STALE · ${ReportAge.label(row.date, now)}" else ""
-                card(body, row.commodity, "₹${row.modal.roundToInt()} / ${displayUnit(row.priceUnit)}", "$location · ${row.date}$ageLabel") {
+                val shortSignal = loadSellSignal(row).shortPhrase
+                card(body, row.commodity, "₹${row.modal.roundToInt()} / ${displayUnit(row.priceUnit)}", "$location · ${row.date}$ageLabel\n$shortSignal") {
                     openCommodityDetail(row.commodity, mandi?.name.orEmpty())
                 }
             }
             pinnedPreferred?.let { showPrice(it, ReportAge.days(it.date, now) > 7) }
-            recentReports.take(if (pinnedPreferred == null) 8 else 7).forEach { row ->
+            for (row in recentReports.take(if (pinnedPreferred == null) 8 else 7)) {
                 showPrice(row, ReportAge.days(row.date, now) > 7)
             }
             text(body, "Search Find mandi for all ${cropNames.size} crops. Report dates vary by crop.", 12, false)
             if (olderReports.isNotEmpty()) {
                 text(body, "Older reports", 16, true)
-                olderReports.forEach { row ->
+                for (row in olderReports) {
                     val mandi = markets[row.mandiId]
                     val location = listOfNotNull(mandi?.name, mandi?.district, mandi?.state).joinToString(" · ")
-                    card(body, row.commodity, "₹${row.modal.roundToInt()} / ${displayUnit(row.priceUnit)}", "$location · ${row.date} · STALE · ${ReportAge.label(row.date, now)}") {
+                    val shortSignal = loadSellSignal(row).shortPhrase
+                    card(body, row.commodity, "₹${row.modal.roundToInt()} / ${displayUnit(row.priceUnit)}", "$location · ${row.date} · STALE · ${ReportAge.label(row.date, now)}\n$shortSignal") {
                         openCommodityDetail(row.commodity, mandi?.name.orEmpty())
                     }
                 }
@@ -193,7 +267,7 @@ class MainActivity : AppCompatActivity() {
         body.addView(search, match())
         val results = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         body.addView(results, match())
-        lifecycleScope.launch {
+        pageScope.launch(pageErrors) {
             val crops = CropCommodityFilter.crops(dao.commodities())
             search.setAdapter(ArrayAdapter(this@MainActivity, android.R.layout.simple_dropdown_item_1line, crops))
             suspend fun update(query: String) {
@@ -221,6 +295,7 @@ class MainActivity : AppCompatActivity() {
                 val winner = matches.first()
                 val bestMarket = markets[winner.mandiId]
                 val bestLocation = listOfNotNull(bestMarket?.name, bestMarket?.district, bestMarket?.state).joinToString(" · ")
+                button(results, "Best mandi for me") { openBestMandi(winner.commodity) }
                 card(results, "Best listed price · ${winner.commodity}", "₹${winner.modal.roundToInt()} / ${displayUnit(winner.priceUnit)}", "$bestLocation · ${winner.date}") {
                     openCommodityDetail(winner.commodity, bestMarket?.name.orEmpty())
                 }
@@ -238,34 +313,381 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
                 text(results, "Other markets", 16, true)
-                matches.drop(1).forEach { row ->
+                pagedRows(results, matches.drop(1)) { container, row ->
                     val market = markets[row.mandiId]
                     val location = listOfNotNull(market?.district, market?.state).joinToString(" · ")
                     val varietyLabel = row.variety.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty()
-                    card(results, (market?.name ?: "Mandi") + varietyLabel, "₹${row.modal.roundToInt()} / ${displayUnit(row.priceUnit)}", "$location · ${row.date}") {
+                    card(container, (market?.name ?: "Mandi") + varietyLabel, "₹${row.modal.roundToInt()} / ${displayUnit(row.priceUnit)}", "$location · ${row.date}") {
                         openCommodityDetail(row.commodity, market?.name.orEmpty())
                     }
                 }
             }
+            val preferredCrop = prefs.getString("crop", "").orEmpty()
+            search.setText(preferredCrop, false)
             var searchUpdate: Job? = null
             search.addTextChangedListener(object : TextWatcher {
                 override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
                 override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
                     searchUpdate?.cancel()
                     val query = s?.toString().orEmpty()
-                    searchUpdate = lifecycleScope.launch { update(query) }
+                    searchUpdate = pageScope.launch(pageErrors) { delay(250); update(query) }
                 }
                 override fun afterTextChanged(s: Editable?) = Unit
             })
-            val preferredCrop = prefs.getString("crop", "").orEmpty()
-            search.setText(preferredCrop, false)
             update(preferredCrop)
         }
     }
 
+    private fun openBestMandi(commodity: String) {
+        transportCommodity = commodity
+        currentLocationOrigin = null
+        showTab("transport")
+    }
+
+    private fun bestMandiResults(body: LinearLayout) {
+        heading(body, "Best mandi for me")
+        text(body, "Commodity · $transportCommodity", 15, true)
+        text(body, "Transport-adjusted income estimate", 13, false)
+        text(body, "Variety / Grade", 14, true)
+        val varietyGradeSelector = Spinner(this)
+        var varietyGradeOptions = emptyList<VarietyGrade>()
+        varietyGradeSelector.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, listOf("Loading reported varieties and grades…"))
+        body.addView(varietyGradeSelector, match())
+        text(body, "Quantity in quintals", 13, false)
+
+        val quantity = EditText(this).apply {
+            hint = "Quantity in quintals"
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
+            setSingleLine(true)
+            setText("10")
+            minHeight = 52.dp
+        }
+        body.addView(quantity, match())
+
+        val originStatus = TextView(this).apply {
+            textSize = 13f
+            setTextColor(getColor(R.color.muted))
+            setPadding(0, 6.dp, 0, 4.dp)
+        }
+        originStatusView = originStatus
+        body.addView(originStatus, match())
+        button(body, "Use current location") { requestCurrentLocation() }
+
+        text(body, "Search radius (estimated road distance)", 14, true)
+        val radius = Spinner(this)
+        val radiusOptions = listOf("50 km", "100 km", "150 km", "200 km", "All Karnataka")
+        radius.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, radiusOptions)
+        radius.setSelection(radiusOptions.lastIndex, false)
+        body.addView(radius, match())
+
+        text(body, "Transport rate · Rs per quintal per km · assumption", 13, false)
+        val transportRate = EditText(this).apply {
+            hint = "Enter assumed transport rate"
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
+            setSingleLine(true)
+            setText(prefs.getString("transport-rate-rs-per-quintal-km", null).orEmpty().ifBlank { "0.25" })
+            minHeight = 52.dp
+        }
+        body.addView(transportRate, match())
+
+        val output = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        body.addView(output, match())
+        pageScope.launch(pageErrors) {
+            val mandis = withContext(Dispatchers.IO) { dao.mandis() }
+            val availableRows = withContext(Dispatchers.IO) {
+                groupPriceRowsByAge(
+                    dao.comparisonHistory(transportCommodity, null).filter { it.priceUnit == "Rs./Quintal" },
+                    System.currentTimeMillis()
+                ).let { it.current + it.stale }
+            }
+            varietyGradeOptions = availableVarietyGrades(availableRows)
+            val defaultVarietyGrade = mostReportedVarietyGrade(groupPriceRowsByAge(availableRows, System.currentTimeMillis()).current)
+                ?: mostReportedVarietyGrade(availableRows)
+            varietyGradeSelector.adapter = ArrayAdapter(
+                this@MainActivity,
+                android.R.layout.simple_spinner_dropdown_item,
+                varietyGradeOptions.map { it.label() }.ifEmpty { listOf("No current variety/grade reports") }
+            )
+            defaultVarietyGrade?.let { selected ->
+                varietyGradeSelector.setSelection(varietyGradeOptions.indexOf(selected).coerceAtLeast(0), false)
+            }
+            val savedMarket = prefs.getString("mandi", null)
+            val savedDistrict = prefs.getString("district", null).orEmpty()
+            val savedMandi = mandis.firstOrNull { it.name == savedMarket && it.district.equals(savedDistrict, true) }
+            originStatus.text = originDescription(savedMandi)
+            val currentReports = groupPriceRowsByAge(availableRows, System.currentTimeMillis()).current
+            if (currentReports.isEmpty()) {
+                val latestDate = withContext(Dispatchers.IO) {
+                    dao.comparisonHistory(transportCommodity, null).maxOfOrNull { it.date }
+                }
+                empty(output, "No reports in the last 7 days. Latest report: ${latestDate ?: "none"}. Fresh net-income ranking is unavailable.")
+                latestPricePerMandi(availableRows).forEach { row ->
+                    card(output, "${row.market} · ${row.variety} · Grade ${row.grade.ifBlank { "not reported" }}",
+                        "₹${row.modal.roundToInt()} / quintal", "${row.date} · stale, excluded from ranking")
+                }
+            }
+
+            button(body, "Calculate net income") {
+                val quantityValue = quantity.text.toString().toDoubleOrNull()
+                val rateValue = transportRate.text.toString().toDoubleOrNull()
+                val origin = currentLocationOrigin ?: savedMandi?.let(::coordinatesFor)
+                when {
+                    quantityValue == null || !quantityValue.isFinite() || quantityValue <= 0.0 -> Toast.makeText(this@MainActivity, "Enter a quantity greater than zero.", Toast.LENGTH_LONG).show()
+                    rateValue == null || !rateValue.isFinite() || rateValue < 0.0 -> Toast.makeText(this@MainActivity, "Enter an assumed transport rate.", Toast.LENGTH_LONG).show()
+                    currentReports.isEmpty() -> Toast.makeText(this@MainActivity, "No fresh reports; stale prices are shown without ranking.", Toast.LENGTH_LONG).show()
+                    origin == null -> Toast.makeText(this@MainActivity, "Choose a mandi in Profile or allow current location.", Toast.LENGTH_LONG).show()
+                    else -> {
+                        prefs.edit().putString("transport-rate-rs-per-quintal-km", rateValue.toString()).apply()
+                        output.removeAllViews()
+                        pageScope.launch(pageErrors) {
+                            val records = withContext(Dispatchers.IO) {
+                                dao.comparisonHistory(transportCommodity, null)
+                                    .filter { it.priceUnit == "Rs./Quintal" }
+                            }
+                            val groups = groupPriceRowsByAge(records, System.currentTimeMillis())
+                            val marketsById = mandis.associateBy { it.id }
+                            val selectedVarietyGrade = varietyGradeOptions.getOrNull(varietyGradeSelector.selectedItemPosition)
+                            if (selectedVarietyGrade == null) {
+                                empty(output, "No current variety/grade reports are available for this crop.")
+                                return@launch
+                            }
+                            val selectedRows = latestRowsForVarietyGrade(groups.current, selectedVarietyGrade)
+                            val allCurrentOffers = selectedRows.mapNotNull { record ->
+                                val market = marketsById[record.mandiId] ?: return@mapNotNull null
+                                buildMandiOffer(market, origin, record, quantityValue, rateValue)
+                            }
+                            val missingCoordinates = selectedRows.count { record ->
+                                marketsById[record.mandiId]?.let { coordinatesFor(it) == null } ?: true
+                            }
+                            val selectedRadius = when (radius.selectedItemPosition) {
+                                0 -> 50.0
+                                1 -> 100.0
+                                2 -> 150.0
+                                3 -> 200.0
+                                else -> null
+                            }
+                            val ranked = rankNetIncome(allCurrentOffers.filter { withinRadius(it.roadDistanceKm, selectedRadius) })
+                            if (ranked.isEmpty()) {
+                                empty(output, "No reports from the last 7 days for ${selectedVarietyGrade.label()} with usable coordinates in this radius. Try a wider radius or another reported variety/grade.")
+                            } else {
+                                val bestNet = ranked.first()
+                                val highestPrice = ranked.maxByOrNull { it.price.modal }!!
+                                text(output, "Ranking · ${selectedVarietyGrade.label()}", 12, false)
+                                ranked.forEachIndexed { index, offer ->
+                                    val isHighest = offer.mandi.id == highestPrice.mandi.id
+                                    val badges = buildList {
+                                        if (index == 0) add("Best net income")
+                                        if (isHighest) add("Highest price")
+                                    }
+                                    val title = offer.mandi.name
+                                    val detail = buildString {
+                                        append("Modal ₹${offer.price.modal.roundToInt()} · ")
+                                        append(if (offer.approximateDistance || savedMandi?.geoConfidence == "DISTRICT" && currentLocationOrigin == null) "Approximate distance " else "Estimated road distance ")
+                                        append("${String.format(Locale.getDefault(), "%.1f", offer.roadDistanceKm)} km · ")
+                                        append("Transport ₹${offer.transportCost.roundToInt()} · Price ${offer.price.date}")
+                                    }
+                                    card(output, title, "Net ₹${offer.netIncome.roundToInt()} for ${quantityValue.toIntIfWhole()} quintals", detail, badges = badges)
+                                }
+                                if (highestPrice.mandi.id != bestNet.mandi.id) {
+                                    val difference = (bestNet.netIncome - highestPrice.netIncome).coerceAtLeast(0.0)
+                                    text(output, "Higher price at ${highestPrice.mandi.name}, but after transport it nets ₹${difference.roundToInt()} less than ${bestNet.mandi.name}.", 14, false)
+                                }
+                                if (ranked.size >= 2) {
+                                    val sensitivity = rankChangeThreshold(ranked[0], ranked[1])
+                                    val sensitivityText = sensitivity?.let { (side, value) ->
+                                        "Rank changes if transport rate is $side Rs ${String.format(Locale.getDefault(), "%.2f", value)} per quintal per km."
+                                    } ?: "The top-two ranking does not change at any nonnegative transport rate."
+                                    text(output, sensitivityText, 12, false)
+                                }
+                                addNetIncomeChart(output, ranked.take(5))
+                            }
+                            if (missingCoordinates > 0) text(output, "$missingCoordinates mandis omitted because coordinates are unavailable.", 12, false)
+                            val staleRows = latestRowsForVarietyGrade(groups.stale, selectedVarietyGrade).mapNotNull { record ->
+                                val market = marketsById[record.mandiId] ?: return@mapNotNull null
+                                buildMandiOffer(market, origin, record, quantityValue, rateValue)
+                            }.filter { withinRadius(it.roadDistanceKm, selectedRadius) }
+                            if (staleRows.isNotEmpty()) {
+                                text(output, "Stale prices · 8–30 days · excluded from ranking", 15, true)
+                                staleRows.sortedByDescending { it.price.date }.forEach { offer ->
+                                    card(output, "${offer.mandi.name} · ${offer.price.variety} · Grade ${offer.price.grade.ifBlank { "not reported" }}", "₹${offer.price.modal.roundToInt()} / quintal", "${offer.price.date} · stale, excluded")
+                                }
+                            }
+                            val otherGradeRows = latestRowsByMandiAndGrade(groups.current, selectedVarietyGrade.variety)
+                                .filter { it.grade != selectedVarietyGrade.grade }
+                            val otherGradeOffers = otherGradeRows.mapNotNull { record ->
+                                val market = marketsById[record.mandiId] ?: return@mapNotNull null
+                                buildMandiOffer(market, origin, record, quantityValue, rateValue)
+                            }.filter { withinRadius(it.roadDistanceKm, selectedRadius) }
+                            if (otherGradeOffers.isNotEmpty()) {
+                                text(output, "Other grades · not ranked", 15, true)
+                                otherGradeOffers.sortedByDescending { it.price.date }.forEach { offer ->
+                                    val gradeLabel = offer.price.grade.ifBlank { "not reported" }
+                                    card(output, "${offer.mandi.name} · Grade $gradeLabel", "Modal ₹${offer.price.modal.roundToInt()}", "${offer.price.date} · ${offer.price.variety.ifBlank { "Variety not reported" }} · not included in ranking")
+                                }
+                            }
+                            text(output, "Estimate uses reported modal prices and an assumed transport rate; road distance is estimated. Only Rs./Quintal rows are included for quintal quantities. Actual prices depend on variety, grade, and quality.", 12, false)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun Double.toIntIfWhole(): String = if (this % 1.0 == 0.0) toInt().toString() else toString()
+
+    private fun originDescription(mandi: Mandi?): String {
+        if (currentLocationOrigin != null) return "Origin · current location"
+        if (mandi == null) return "Origin not set · choose your mandi in Profile or use current location"
+        val qualifier = if (coordinatesFor(mandi) == null) " · coordinates unavailable" else if (mandi.geoConfidence == "DISTRICT") " · approximate coordinates" else ""
+        return "Origin · ${mandi.name}, ${mandi.district}$qualifier"
+    }
+
+    private suspend fun loadSellSignal(row: PriceRecord): SellSignalResult = withContext(Dispatchers.IO) {
+        val history = dao.sellSignalHistory(row.mandiId, row.commodity, row.variety, row.grade, row.priceUnit)
+        analyzeSellSignal(row, history)
+    }
+
+    private fun sellEstimateDetail(result: SellSignalResult): String {
+        if (!result.hasEnoughHistory) return "Not enough history yet"
+        val average = "30-day average ₹${result.average30Day?.roundToInt()}"
+        val estimate = result.estimate7Day
+        val mae = result.maeLast7Days
+        if (estimate == null || mae == null || result.backtestCount < SELL_SIGNAL_MIN_BACKTEST_POINTS) return average
+        return "$average · 7-day estimate ₹${estimate.roundToInt()} · Backtest MAE ₹${mae.roundToInt()} (${result.backtestCount} points) · Estimate, not advice"
+    }
+
+    private fun addNetIncomeChart(parent: LinearLayout, offers: List<MandiOffer>) {
+        if (offers.isEmpty()) return
+        text(parent, "Net income · top ${offers.size}", 15, true)
+        val chart = com.github.mikephil.charting.charts.BarChart(this)
+        val entries = offers.mapIndexed { index, offer -> com.github.mikephil.charting.data.BarEntry(index.toFloat(), offer.netIncome.toFloat()) }
+        val set = com.github.mikephil.charting.data.BarDataSet(entries, "Net income (₹)").apply {
+            color = getColor(R.color.green)
+            valueTextColor = getColor(R.color.ink)
+            valueTextSize = 9f
+        }
+        chart.data = com.github.mikephil.charting.data.BarData(set).apply { barWidth = 0.62f }
+        chart.xAxis.apply {
+            position = com.github.mikephil.charting.components.XAxis.XAxisPosition.BOTTOM
+            granularity = 1f
+            valueFormatter = com.github.mikephil.charting.formatter.IndexAxisValueFormatter(offers.map { it.mandi.name })
+            textSize = 9f
+            setDrawGridLines(false)
+        }
+        chart.axisRight.isEnabled = false
+        chart.axisLeft.valueFormatter = object : com.github.mikephil.charting.formatter.ValueFormatter() {
+            override fun getFormattedValue(value: Float) = "₹${value.roundToInt()}"
+        }
+        chart.description.isEnabled = false
+        chart.legend.isEnabled = false
+        chart.setScaleEnabled(false)
+        chart.setExtraOffsets(12f, 8f, 12f, 10f)
+        val container = MaterialCardView(this).apply {
+            radius = 18.dp.toFloat()
+            cardElevation = 0f
+            setCardBackgroundColor(getColor(R.color.card_surface))
+            addView(chart, android.view.ViewGroup.LayoutParams(-1, 250.dp))
+        }
+        parent.addView(container, LinearLayout.LayoutParams(-1, 250.dp).apply { topMargin = 10.dp })
+    }
+
+    private fun requestCurrentLocation() {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
+            ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+            readCurrentLocation()
+        } else {
+            ActivityCompat.requestPermissions(
+                this,
+                arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION),
+                LOCATION_PERMISSION_REQUEST
+            )
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun readCurrentLocation() {
+        locationJob?.cancel()
+        val manager = getSystemService(LOCATION_SERVICE) as LocationManager
+        val precise = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+        val providers = manager.getProviders(true).filter {
+            it == LocationManager.NETWORK_PROVIDER || precise && it == LocationManager.GPS_PROVIDER
+        }
+        if (providers.isEmpty()) {
+            originStatusView?.text = "Current location is unavailable; saved origin remains selected."
+            return
+        }
+        val cached = providers.mapNotNull { runCatching { manager.getLastKnownLocation(it) }.getOrNull() }
+            .filter { System.currentTimeMillis() - it.time in 0..5 * 60 * 1000L }.maxByOrNull { it.time }
+        if (cached != null) {
+            setCurrentLocation(cached)
+        } else {
+            originStatusView?.text = "Getting current location…"
+            val listener = object : LocationListener {
+                override fun onLocationChanged(location: Location) {
+                    setCurrentLocation(location)
+                    locationJob?.cancel()
+                }
+                @Deprecated("Deprecated by Android") override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) = Unit
+                override fun onProviderEnabled(provider: String) = Unit
+                override fun onProviderDisabled(provider: String) = Unit
+            }
+            locationJob = pageScope.launch(pageErrors) {
+                try {
+                    val registered = providers.count { provider ->
+                        runCatching { manager.requestLocationUpdates(provider, 0L, 0f, listener, Looper.getMainLooper()) }.isSuccess
+                    }
+                    if (registered > 0) delay(20_000)
+                    originStatusView?.text = "No location fix received. Set your mandi in Profile, or enable device location and retry."
+                } finally {
+                    manager.removeUpdates(listener)
+                }
+            }
+        }
+    }
+
+    private fun setCurrentLocation(location: Location) {
+        val point = GeoPoint(location.latitude, location.longitude)
+        if (!isSupportedOrigin(point)) {
+            currentLocationOrigin = null
+            originStatusView?.text = "Device location is outside the supported Karnataka area. Choose your mandi in Profile; saved origin will be used if available."
+            return
+        }
+        currentLocationOrigin = point
+        originStatusView?.text = "Origin · current location (${String.format(Locale.US, "%.4f, %.4f", location.latitude, location.longitude)})"
+    }
+
+    override fun onStop() {
+        locationJob?.cancel()
+        super.onStop()
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == LOCATION_PERMISSION_REQUEST && grantResults.any { it == PackageManager.PERMISSION_GRANTED }) readCurrentLocation()
+        else if (requestCode == LOCATION_PERMISSION_REQUEST) originStatusView?.text = "Location permission not granted; saved origin remains selected."
+    }
+
     private fun profile(body: LinearLayout) {
-        heading(body, "Your profile")
         val token = runCatching { AccountApi.token(this) }.getOrNull()
+        val header = LinearLayout(this).apply { gravity = android.view.Gravity.CENTER_VERTICAL }
+        val profileTitle = TextView(this).apply {
+            text = if (token == null) "Your profile" else prefs.getString("name", "").orEmpty().ifBlank { "Your account" }
+            textSize = 26f
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            setTextColor(getColor(R.color.ink))
+        }
+        header.addView(profileTitle, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        if (token != null) {
+            com.google.android.material.button.MaterialButton(this, null, com.google.android.material.R.attr.borderlessButtonStyle).apply {
+                text = "Log out"
+                setTextColor(getColor(R.color.green_dark))
+                setOnClickListener {
+                    AccountApi.clearSession(this@MainActivity)
+                    showTab("profile")
+                }
+            }.also { header.addView(it) }
+        }
+        body.addView(header, match())
         text(body, if (token == null) "Create an account or log in to sync your profile." else "Your account and saved farming preferences.", 14, false)
         val email = EditText(this).apply {
             hint = "Email address"
@@ -275,7 +697,7 @@ class MainActivity : AppCompatActivity() {
             minHeight = 52.dp
         }
         val password = EditText(this).apply {
-            hint = "Password (at least 8 characters)"
+            hint = "Password (8+ characters)"
             inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
             setSingleLine(true)
             minHeight = 52.dp
@@ -289,25 +711,21 @@ class MainActivity : AppCompatActivity() {
         val district = Spinner(this).apply { contentDescription = "Your district"; tag = "profile-district" }
         val mandi = Spinner(this).apply { contentDescription = "Your mandi"; tag = "profile-mandi" }
         val crop = Spinner(this).apply { contentDescription = "Preferred crop" }
-        if (token == null) {
-            body.addView(email, match())
-            body.addView(password, match())
-        } else {
-            body.addView(TextView(this).apply {
-                text = prefs.getString("account-email", "Signed in")
-                textSize = 14f
-                setTextColor(getColor(R.color.muted))
-                setPadding(0, 4.dp, 0, 8.dp)
-            }, match())
-        }
-        body.addView(name, match())
+        val identityLine = if (token != null) TextView(this).apply {
+            text = listOf(prefs.getString("name", "").orEmpty(), prefs.getString("account-email", "").orEmpty()).filter { it.isNotBlank() }.joinToString(" · ")
+            maxLines = 1
+            ellipsize = android.text.TextUtils.TruncateAt.END
+            textSize = 14f
+            setTextColor(getColor(R.color.muted))
+            setPadding(0, 4.dp, 0, 8.dp)
+        }.also { body.addView(it, match()); badge(body, "Synced") } else null
         text(body, "District", 14, true)
         body.addView(district, match())
         text(body, "Mandi", 14, true)
         body.addView(mandi, match())
         text(body, "Preferred crop", 14, true)
         body.addView(crop, match())
-        lifecycleScope.launch {
+        pageScope.launch(pageErrors) {
             val (crops, districts) = withContext(Dispatchers.IO) { CropCommodityFilter.crops(dao.commodities()) to dao.districtsWithPrices() }
             crop.adapter = ArrayAdapter(this@MainActivity, android.R.layout.simple_spinner_dropdown_item, crops)
             crop.setSelection(crops.indexOf(prefs.getString("crop", null)).coerceAtLeast(0))
@@ -328,12 +746,14 @@ class MainActivity : AppCompatActivity() {
             district.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
                 override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = Unit
                 override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: android.view.View?, position: Int, id: Long) {
-                    if (!applyingProfile) lifecycleScope.launch { updateMandis(null) }
+                    if (!applyingProfile) pageScope.launch(pageErrors) { updateMandis(null) }
                 }
             }
             if (token != null) {
                 runCatching { AccountApi.getProfile(this@MainActivity) }.onSuccess { user ->
+                    profileTitle.text = user.name.ifBlank { "Your account" }
                     name.setText(user.name)
+                    identityLine?.text = listOf(user.name, user.email).filter { it.isNotBlank() }.joinToString(" · ")
                     prefs.edit().putString("account-email", user.email).apply()
                     val districtIndex = districts.indexOfFirst { it.equals(user.district, true) }
                     if (districtIndex >= 0) district.setSelection(districtIndex, false)
@@ -356,7 +776,19 @@ class MainActivity : AppCompatActivity() {
                 Toast.makeText(this, "Preferences saved on this device.", Toast.LENGTH_SHORT).show()
                 binding.bottomNav.selectedItemId = R.id.nav_home
             }
-            button(body, "Sign up") {
+            button(body, "Log in") { showAccountDialog(false, name, email, password) { dialog ->
+                val request = AccountRequest(email.text.toString().trim(), password.text.toString())
+                if (request.email.isBlank() || request.password.isNullOrBlank()) {
+                    Toast.makeText(this, "Enter your email and password.", Toast.LENGTH_LONG).show()
+                } else accountAction("Logging in…") {
+                    val user = AccountApi.logIn(this@MainActivity, request)
+                    saveAccountProfile(user.email, user.name, user.district, user.mandi.orEmpty(), user.preferredCrop)
+                    dialog.dismiss()
+                    Toast.makeText(this@MainActivity, "Logged in. Profile synced.", Toast.LENGTH_SHORT).show()
+                    showTab("profile")
+                }
+            } }
+            button(body, "Sign up") { showAccountDialog(true, name, email, password) { dialog ->
                 val request = accountRequest(email.text.toString(), password.text.toString(), name, district, mandi, crop)
                 when {
                     request.email.isBlank() || request.district.isNullOrBlank() || request.preferredCrop.isNullOrBlank() ->
@@ -365,24 +797,14 @@ class MainActivity : AppCompatActivity() {
                     else -> accountAction("Creating account…") {
                         val user = AccountApi.signUp(this@MainActivity, request)
                         saveAccountProfile(user.email, user.name, user.district, user.mandi.orEmpty(), user.preferredCrop)
+                        dialog.dismiss()
                         Toast.makeText(this@MainActivity, "Account created and profile synced.", Toast.LENGTH_SHORT).show()
                         showTab("profile")
                     }
                 }
-            }
-            button(body, "Log in") {
-                val request = AccountRequest(email.text.toString().trim(), password.text.toString())
-                if (request.email.isBlank() || request.password.isNullOrBlank()) {
-                    Toast.makeText(this, "Enter your email and password.", Toast.LENGTH_LONG).show()
-                } else accountAction("Logging in…") {
-                    val user = AccountApi.logIn(this@MainActivity, request)
-                    saveAccountProfile(user.email, user.name, user.district, user.mandi.orEmpty(), user.preferredCrop)
-                    Toast.makeText(this@MainActivity, "Logged in. Profile synced.", Toast.LENGTH_SHORT).show()
-                    showTab("profile")
-                }
-            }
+            } }
         } else {
-            button(body, "Save profile") {
+            button(body, "Save preferences") {
                 saveLocalProfile(name, district, mandi, crop)
                 val request = accountRequest(prefs.getString("account-email", "").orEmpty(), "", name, district, mandi, crop)
                 if (request.district.isNullOrBlank() || request.preferredCrop.isNullOrBlank()) {
@@ -394,13 +816,68 @@ class MainActivity : AppCompatActivity() {
                     showTab("profile")
                 }
             }
-            button(body, "Log out") {
-                AccountApi.clearSession(this)
-                showTab("profile")
-            }
         }
-        button(body, "Settings · Data & refresh") { showTab("settings") }
-        text(body, if (token == null) "Passwords are stored as salted hashes by the account service." else "Your profile is synced with the CropCompass account service.", 12, false)
+        TextView(this).apply {
+            text = "Settings · Data & refresh"
+            textSize = 13f
+            setTextColor(getColor(R.color.green_dark))
+            setPadding(0, 12.dp, 0, 12.dp)
+            minHeight = 48.dp
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { showTab("settings") }
+        }.also { body.addView(it, match()) }
+    }
+
+    private fun showAccountDialog(
+        signUp: Boolean,
+        name: EditText,
+        email: EditText,
+        password: EditText,
+        submit: (androidx.appcompat.app.AlertDialog) -> Unit
+    ) {
+        // A signed-in account must be logged out before another auth form can open.
+        if (AccountApi.token(this) != null) return
+        val originalName = name.text.toString()
+        val panel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(20.dp, 8.dp, 20.dp, 8.dp)
+        }
+        fun field(input: EditText) {
+            val layout = com.google.android.material.textfield.TextInputLayout(this).apply {
+                boxBackgroundMode = com.google.android.material.textfield.TextInputLayout.BOX_BACKGROUND_OUTLINE
+                hint = input.hint
+
+            }
+            input.background = null
+            input.setPadding(12.dp, 12.dp, 12.dp, 12.dp)
+            layout.addView(input, match())
+            layout.isHintEnabled = false // Restore hints to the attached input for accessibility.
+            panel.addView(layout, match().apply { bottomMargin = 12.dp })
+        }
+        if (signUp) field(name)
+        field(email)
+        password.hint = if (signUp) "Password (8+ characters)" else "Password"
+        field(password)
+        lateinit var dialog: androidx.appcompat.app.AlertDialog
+        button(panel, if (signUp) "Sign up" else "Log in") { submit(dialog) }
+        if (signUp) text(panel, "Passwords are stored as salted hashes by the account service.", 12, false)
+        val scroll = ScrollView(this).apply { addView(panel) }
+        dialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+            .setTitle(if (signUp) "Sign up" else "Log in")
+            .setView(scroll)
+            .setNegativeButton("Cancel", null)
+            .create()
+        dialog.setOnDismissListener {
+            listOf(name, email, password).forEach { input ->
+                (input.parent as? android.view.ViewGroup)?.removeView(input)
+            }
+            panel.removeAllViews()
+            password.text.clear()
+            name.setText(originalName)
+        }
+        dialog.show()
+        dialog.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE or android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_HIDDEN)
     }
 
     private fun accountRequest(email: String, password: String, name: EditText, district: Spinner, mandi: Spinner, crop: Spinner) =
@@ -421,10 +898,15 @@ class MainActivity : AppCompatActivity() {
             .putString("district", district).putString("mandi", mandi).putString("crop", crop).apply()
     }
 
+    private var accountRequestRunning = false
+
     private fun accountAction(workingMessage: String, action: suspend () -> Unit) {
+        if (accountRequestRunning) return
+        accountRequestRunning = true
         Toast.makeText(this, workingMessage, Toast.LENGTH_SHORT).show()
-        lifecycleScope.launch {
-            runCatching { action() }.onFailure { error ->
+        pageScope.launch(pageErrors) {
+            try { runCatching { action() }.onFailure { error ->
+                if (error is CancellationException) throw error
                 android.util.Log.w("CropCompass", "Account request failed", error)
                 val message = if (error is retrofit2.HttpException) {
                     when (error.code()) {
@@ -435,7 +917,7 @@ class MainActivity : AppCompatActivity() {
                 } else error.message?.takeIf { it.contains("backend URL") }
                     ?: "Could not reach the account service. Check that the backend is running."
                 Toast.makeText(this@MainActivity, message, Toast.LENGTH_LONG).show()
-            }
+            } } finally { accountRequestRunning = false }
         }
     }
 
@@ -451,13 +933,13 @@ class MainActivity : AppCompatActivity() {
         body.addView(rowsContainer, match())
         val refreshLayout = swipe
         refreshLayout?.setOnRefreshListener {
-            lifecycleScope.launch {
+            pageScope.launch(pageErrors) {
                 refreshLivePrices(showMessage = true)
                 refreshLayout.isRefreshing = false
                 if (currentPage == "prices") showTab("prices")
             }
         }
-        lifecycleScope.launch {
+        pageScope.launch(pageErrors) {
             val allCrops = CropCommodityFilter.crops(dao.commodities())
             val rows = if (allCrops.isEmpty()) emptyList() else dao.latestPricesForCommodities(allCrops)
             val markets = dao.mandis().associateBy { it.id }
@@ -471,9 +953,12 @@ class MainActivity : AppCompatActivity() {
                 return@launch
             }
             if (rows.size > latest.size) text(rowsContainer, "Showing the newest ${latest.size} of ${rows.size} market reports.", 12, false)
-            latest.forEach { row ->
+            val previousReports = withContext(Dispatchers.IO) {
+                latest.associateWith { row -> dao.previousReport(row.market, row.commodity, row.variety, row.date) }
+            }
+            pagedRows(rowsContainer, latest) { container, row ->
                 val market = markets[row.mandiId]
-                val previous = dao.previousReport(row.market, row.commodity, row.variety, row.date)
+                val previous = previousReports[row]
                 val delta = previous?.let { row.modal - it.modal }
                 val change = when {
                     delta == null -> "No previous report"
@@ -484,7 +969,7 @@ class MainActivity : AppCompatActivity() {
                 val ageDays = ((System.currentTimeMillis() - parseIsoDate(row.date)) / 86_400_000L).coerceAtLeast(0)
                 val stale = if (ageDays >= 7) " · STALE (${ageDays}d)" else ""
                 val location = listOfNotNull(market?.name, market?.district).joinToString(" · ")
-                card(rowsContainer, "${row.commodity}${row.variety.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty()}",
+                card(container, "${row.commodity}${row.variety.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty()}",
                     "₹${row.modal.roundToInt()} / ${displayUnit(row.priceUnit)}", "$location · ${row.date}$stale\n$change") {
                     openCommodityDetail(row.commodity, market?.name.orEmpty())
                 }
@@ -508,7 +993,7 @@ class MainActivity : AppCompatActivity() {
             else -> "Live refresh has not completed. Showing bundled offline prices."
         }
         button(body, "Refresh prices now") {
-            lifecycleScope.launch {
+            pageScope.launch(pageErrors) {
                 status.text = "Refreshing Karnataka prices…"
                 val result = refreshLivePrices(showMessage = false)
                 status.text = if (result) "Refresh complete · ${SimpleDateFormat("dd MMM yyyy, h:mm a", Locale.getDefault()).format(Date(LivePriceRefresh.lastRefreshed(this@MainActivity)))}"
@@ -521,7 +1006,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun renderStoredHistory(view: TextView) {
         view.text = "Loading stored history…"
-        lifecycleScope.launch {
+        pageScope.launch(pageErrors) {
             val stats = withContext(Dispatchers.IO) { Triple(dao.priceCount(), dao.earliestDate(), dao.latestDate()) }
             val (count, firstDate, lastDate) = stats
             view.text = if (count == 0 || firstDate == null || lastDate == null) "No stored price reports yet."
@@ -540,7 +1025,7 @@ class MainActivity : AppCompatActivity() {
             body = body,
             dao = dao,
             prefs = prefs,
-            scope = lifecycleScope,
+            scope = pageScope,
             initialCommodity = comparePrefillCommodity,
             initialMarket = comparePrefillMarket,
             openDetail = ::openCommodityDetail
@@ -552,7 +1037,7 @@ class MainActivity : AppCompatActivity() {
     private fun commodityDetail(body: LinearLayout) {
         heading(body, "Commodity detail")
         text(body, detailCommodity, 18, true)
-        lifecycleScope.launch {
+        pageScope.launch(pageErrors) {
             val found = withContext(Dispatchers.IO) {
                 dao.latestPricesForCommodities(listOf(detailCommodity))
                     .filter { it.market == detailMarket }
@@ -562,6 +1047,8 @@ class MainActivity : AppCompatActivity() {
                 empty(body, "No cached report was found for this commodity and mandi.")
             } else {
                 card(body, detailMarket, "₹${found.modal.roundToInt()} / ${displayUnit(found.priceUnit)}", "${found.date} · reported modal price")
+                val signal = loadSellSignal(found)
+                card(body, "Sell / hold signal", signal.phrase, sellEstimateDetail(signal))
             }
             button(body, "Compare dates") { openCompareDates(detailCommodity, detailMarket) }
             button(body, "Back to prices") { showTab("prices") }
@@ -588,7 +1075,7 @@ class MainActivity : AppCompatActivity() {
             prefs.edit().remove("price-refresh-error").apply()
             latestReportDate = dao.latestDate().orEmpty()
             if (showMessage) Toast.makeText(this, "Updated $count Karnataka records", Toast.LENGTH_SHORT).show()
-            if (!showMessage && currentPage in setOf("today", "prices")) showTab(currentPage)
+            // Keep the visible screen and scroll position stable during background refresh.
             true
         } catch (cancelled: CancellationException) {
             throw cancelled
@@ -612,6 +1099,26 @@ class MainActivity : AppCompatActivity() {
                 ?: error("Bundled Karnataka dataset is empty")
             metadata.getString("state")
         }
+    }
+
+    private suspend fun loadBundledMandiCoordinates() = withContext(Dispatchers.IO) {
+        if ("mandi_coords.json" !in assets.list("data").orEmpty()) return@withContext
+        val bytes = assets.open("data/mandi_coords.json").use { it.readBytes() }
+        val assetHash = java.security.MessageDigest.getInstance("SHA-256").digest(bytes)
+            .joinToString("") { byte -> "%02x".format(byte) }
+        if (prefs.getString("mandi-coordinates-hash", null) == assetHash) return@withContext
+        val root = JSONObject(String(bytes, Charsets.UTF_8))
+        val version = root.optInt("version", 1)
+        if (prefs.getInt("mandi-coordinates-version", 0) >= version) return@withContext
+        val rows = root.getJSONArray("mandis")
+        for (index in 0 until rows.length()) {
+            val row = rows.getJSONObject(index)
+            dao.updateMandiCoordinates(
+                row.getString("market"), row.getString("district"), row.getDouble("lat"), row.getDouble("lng"),
+                row.getString("geoConfidence")
+            )
+        }
+        prefs.edit().putInt("mandi-coordinates-version", version).putString("mandi-coordinates-hash", assetHash).apply()
     }
 
     private fun openBundledSnapshot() = GZIPInputStream(assets.open("data/market_snapshot.bin"))
@@ -644,6 +1151,7 @@ class MainActivity : AppCompatActivity() {
         markets.chunked(100).forEach { dao.addMandis(it) }
         val marketIds = dao.mandis().associateBy { "${it.name}|${it.district}|${it.state}" }
         withContext(Dispatchers.IO) {
+            CropDatabase.get(this@MainActivity).withTransaction {
             openBundledSnapshot().bufferedReader().useLines { lines ->
                 val iterator = lines.iterator()
                 iterator.next() // Metadata line
@@ -656,6 +1164,7 @@ class MainActivity : AppCompatActivity() {
                         mandiId = marketId.id,
                         commodity = row.getString("commodity").trim(),
                         variety = row.optString("variety", "").trim(),
+                        grade = row.optString("grade", "").trim(),
                         date = row.getString("date"),
                         min = row.optDouble("min", 0.0),
                         modal = row.getDouble("modal"),
@@ -671,11 +1180,33 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
                 if (batch.isNotEmpty()) dao.addPrices(batch)
+                dao.deleteBlankGradeDuplicates()
+            }
             }
         }
     }
 
     private fun heading(parent: LinearLayout, value: String) = text(parent, value, 26, true)
+
+    /** Bound initial view inflation while retaining access to every reported row. */
+    private fun <T> pagedRows(parent: LinearLayout, rows: List<T>, render: (LinearLayout, T) -> Unit) {
+        val container = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        parent.addView(container, match())
+        var shown = 0
+        fun appendPage() {
+            val end = (shown + 20).coerceAtMost(rows.size)
+            for (index in shown until end) render(container, rows[index])
+            shown = end
+            if (shown < rows.size) {
+                val more = com.google.android.material.button.MaterialButton(this).apply {
+                    text = "Show more (${rows.size - shown} remaining)"
+                    setOnClickListener { container.removeView(this); appendPage() }
+                }
+                container.addView(more, match())
+            }
+        }
+        appendPage()
+    }
     private fun displayUnit(unit: String): String = when (unit) {
         "Rs./Quintal" -> "quintal"
         "Rs./Bundle" -> "bundle"
@@ -702,11 +1233,24 @@ class MainActivity : AppCompatActivity() {
         }.also { parent.addView(it, match()) }
     }
 
-    private fun card(parent: LinearLayout, title: String, value: String, detail: String, action: (() -> Unit)? = null) {
+    private fun card(parent: LinearLayout, title: String, value: String, detail: String, badges: List<String> = emptyList(), action: (() -> Unit)? = null) {
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(16.dp, 14.dp, 16.dp, 14.dp) }
         box.addView(TextView(this).apply { text = title; textSize = 14f; setTextColor(getColor(R.color.muted)) })
         box.addView(TextView(this).apply { text = value; textSize = 21f; setTypeface(typeface, android.graphics.Typeface.BOLD); setTextColor(getColor(R.color.ink)); setPadding(0, 5.dp, 0, 2.dp) })
         box.addView(TextView(this).apply { text = detail; textSize = 13f; setTextColor(getColor(R.color.muted)) })
+        if (badges.isNotEmpty()) {
+            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, 6.dp, 0, 0) }
+            badges.forEach { label ->
+                row.addView(TextView(this).apply {
+                    text = label
+                    textSize = 11f
+                    setTextColor(getColor(R.color.green_dark))
+                    setBackgroundColor(getColor(R.color.pale_green))
+                    setPadding(8.dp, 5.dp, 8.dp, 5.dp)
+                }, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = 6.dp })
+            }
+            box.addView(row, match())
+        }
         val card = MaterialCardView(this).apply {
             radius = 18.dp.toFloat()
             cardElevation = 0f
@@ -723,7 +1267,10 @@ class MainActivity : AppCompatActivity() {
 
     private fun empty(parent: LinearLayout, message: String) = text(parent, message, 15, false)
     private fun button(parent: LinearLayout, label: String, action: () -> Unit) {
-        val view = com.google.android.material.button.MaterialButton(this).apply { text = label; setOnClickListener { action() } }
+        val view = com.google.android.material.button.MaterialButton(this).apply { text = label; setOnClickListener {
+            android.util.Log.d("CropCompassNavigation", "Tapped $label on $currentPage")
+            action()
+        } }
         parent.addView(view, match())
     }
     private fun selectionListener(onSelected: (Int) -> Unit) = object : android.widget.AdapterView.OnItemSelectedListener {
@@ -732,4 +1279,6 @@ class MainActivity : AppCompatActivity() {
     }
     private fun match() = LinearLayout.LayoutParams(-1, -2)
     private val Int.dp get() = (this * resources.displayMetrics.density).toInt()
+
+    companion object { private const val LOCATION_PERMISSION_REQUEST = 8103 }
 }
